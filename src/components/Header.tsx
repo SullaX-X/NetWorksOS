@@ -35,6 +35,18 @@ const COURSE_MODULES = [
       { id: 6, title: 'Глава 6: Списки контроля доступа (ACL)' },
       { id: 7, title: 'Глава 7: NAT и службы (DHCP, DNS)' },
     ]
+  },
+  {
+    id: 'module-4',
+    title: 'Уровень 4: Продвинутый сетевой детектив',
+    description: 'Основы сетей. Часть 3. Практические мини-проекты: VLAN Hopping, EtherChannel, OSPF и отказоустойчивость HSRP.',
+    icon: GraduationCap,
+    chapters: [
+      { id: 8, title: 'Мини-проект 1: Иллюзия пространства' },
+      { id: 9, title: 'Мини-проект 2: Толстая труба' },
+      { id: 10, title: 'Мини-проект 3: Живая карта сети' },
+      { id: 11, title: 'Мини-проект 4: Бессмертный Шлюз' },
+    ]
   }
 ];
 
@@ -64,6 +76,10 @@ export default function Header() {
     if (chapter === 5) return 'ospf';
     if (chapter === 6) return 'acl';
     if (chapter === 7) return 'nat';
+    if (chapter === 8) return 'advanced-vlan';
+    if (chapter === 9) return 'advanced-etherchannel';
+    if (chapter === 10) return 'advanced-ospf';
+    if (chapter === 11) return 'advanced-hsrp';
     return 'cli-modes';
   };
 
@@ -83,7 +99,7 @@ export default function Header() {
       <header className="h-24 bg-white dark:bg-[#0f172a] border-b border-slate-300 dark:border-slate-800 flex items-center px-6 justify-between shrink-0 shadow-2xl z-10">
         <div>
           <div 
-            className="flex items-center gap-4 cursor-pointer bg-slate-100/50 hover:bg-slate-100 border border-slate-200 dark:border-transparent dark:bg-slate-800/50 dark:hover:bg-slate-800 shadow-sm dark:shadow-none p-2 -ml-2 rounded-xl transition-colors"
+            className="group flex items-center gap-4 cursor-pointer bg-slate-100/50 hover:bg-slate-200/50 border border-slate-200 hover:border-indigo-300 dark:border-transparent dark:hover:border-indigo-500/50 dark:bg-slate-800/50 dark:hover:bg-slate-800 shadow-sm hover:shadow-md dark:shadow-none p-2 -ml-2 rounded-xl transition-all hover:-translate-y-0.5 active:translate-y-0"
             id="tour-course-progress" onClick={() => setIsModalOpen(true)}
           >
             <div className="w-10 h-10 bg-indigo-500 dark:bg-indigo-600 rounded-lg flex items-center justify-center border border-indigo-400 shrink-0 shadow-[0_0_15px_rgba(79,70,229,0.3)]">
@@ -95,7 +111,7 @@ export default function Header() {
               </h1>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <BookOpen className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
-                <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono tracking-widest uppercase font-bold hover:text-indigo-700 dark:text-indigo-300 transition-colors">
+                <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono tracking-widest uppercase font-bold group-hover:text-indigo-700 dark:group-hover:text-indigo-300 transition-colors">
                   Программа курса (Глава {currentChapter})
                 </p>
               </div>
@@ -121,9 +137,10 @@ export default function Header() {
             <p className="text-[11px] leading-relaxed text-indigo-700 dark:text-indigo-300 font-mono">
               {ticketGoal}
             </p>
-            <button onClick={openHandbook} className="mt-1 text-[10px] text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:text-indigo-300 flex items-center gap-1 w-fit transition-colors">
-              <BookOpen className="w-3 h-3" />
-              <span className="underline underline-offset-2">Читать теорию по этой теме</span>
+            <button onClick={openHandbook} className="group mt-2 px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 hover:border-indigo-300 dark:bg-indigo-500/10 dark:hover:bg-indigo-500/20 dark:border-indigo-500/20 dark:hover:border-indigo-500/40 text-[10px] text-indigo-700 dark:text-indigo-300 rounded-md flex items-center gap-1.5 w-fit transition-all font-semibold shadow-sm">
+              <BookOpen className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" />
+              <span>Читать теорию по этой теме</span>
+              <ChevronRight className="w-3 h-3 -ml-0.5 opacity-70 group-hover:translate-x-0.5 transition-transform" />
             </button>
           </div>
           <button 
@@ -220,9 +237,9 @@ export default function Header() {
                             <button
                               key={chapter.id}
                               className={`flex items-center justify-between p-3 text-left text-sm rounded-lg transition-all border
-                                ${status === 'active' ? 'bg-indigo-500 dark:bg-indigo-600/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300 shadow-[inset_0_0_15px_rgba(79,70,229,0.1)]' : ''}
-                                ${status === 'completed' ? 'bg-transparent border-transparent text-slate-700 dark:text-slate-300 bg-slate-200 dark:bg-slate-800/50' : ''}
-                                ${status === 'locked' ? 'bg-transparent border-transparent text-slate-600 cursor-not-allowed opacity-70' : ''}
+                                ${status === 'active' ? 'cursor-pointer bg-indigo-100 dark:bg-indigo-600/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300 shadow-[inset_0_0_15px_rgba(79,70,229,0.1)] hover:bg-indigo-200 dark:hover:bg-indigo-600/20' : ''}
+                                ${status === 'completed' ? 'cursor-pointer bg-transparent border-transparent text-slate-700 dark:text-slate-300 bg-slate-200 dark:bg-slate-800/50 hover:bg-slate-300 dark:hover:bg-slate-700' : ''}
+                                ${status === 'locked' ? 'bg-transparent border-transparent text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-70' : ''}
                               `}
                               disabled={status === 'locked'}
                               onClick={() => {

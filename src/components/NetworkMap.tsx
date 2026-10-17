@@ -125,7 +125,10 @@ export default function NetworkMap() {
         if (sPort?.state === 'down' || tPort?.state === 'down') {
            strokeColor = isDark ? '#475569' : '#cbd5e1';
            strokeWidth = 2;
-           // user wanted something grey/solid or grey/dashed? We can keep it dashed or solid, screenshot is solid red for offline, but our prompt asked for grey. Let's just make it grey. I'll make it solid grey to match offline PC.
+           dashArray = undefined; 
+        } else if (c.state === 'blocked') {
+           strokeColor = isDark ? '#f97316' : '#ea580c'; // orange
+           strokeWidth = 3;
            dashArray = undefined; 
         } else {
           dashArray = '5 5'; // Always dashed when active

@@ -23,40 +23,69 @@ const genId = () => (++terminalIdCounter).toString();
 const handleTutorial = (get: any, set: any, action: string, cmd?: string) => {
     const state = get();
     const step = state.tutorialStep;
+    const chapter = state.currentChapter;
     let nextStep = step;
     let msg = '';
     
-    if (step === 0 && action === 'select' && cmd === 'sw1') {
-        nextStep = 1;
-        msg = '🤖 Обучение [1/8]: Отлично! Вы подключились к консоли коммутатора. Введите команду `enable` (или `en`), чтобы перейти в привилегированный режим.';
-    }
-    else if (step === 1 && action === 'mode' && cmd === 'priv') {
-        nextStep = 2;
-        msg = '🤖 Обучение [2/8]: Супер! Теперь вы в привилегированном режиме (символ #). Для изменения настроек войдите в режим конфигурации, введя `configure terminal` (или `conf t`).';
-    }
-    else if (step === 2 && action === 'mode' && cmd === 'config') {
-        nextStep = 3;
-        msg = '🤖 Обучение [3/8]: Вы в режиме глобальной конфигурации. Сначала создадим изолированную сеть (VLAN) для разработчиков. Введите `vlan 10`.';
-    }
-    else if (step === 3 && action === 'mode' && cmd === 'config-vlan') {
-        nextStep = 4;
-        msg = '🤖 Обучение [4/8]: VLAN 10 создан! Вернитесь в режим конфигурации командой `exit`.';
-    }
-    else if (step === 4 && action === 'mode' && cmd === 'config') {
-        nextStep = 5;
-        msg = '🤖 Обучение [5/8]: Теперь перейдем к настройке отключенного порта первого разработчика. Введите `interface fa0/1` (или `int fa0/1`).';
-    }
-    else if (step === 5 && action === 'mode' && cmd === 'config-if' && state.cliContext === 'fa0/1') {
-        nextStep = 6;
-        msg = '🤖 Обучение [6/8]: Порт выбран. Как видите на карте, кабель к PC-DEV-01 красный (порт выключен). Включите его командой `no shutdown` (или `no shut`).';
-    }
-    else if (step === 6 && action === 'cmd' && cmd === 'no shutdown') {
-        nextStep = 7;
-        msg = '🤖 Обучение [7/8]: Линк поднялся! Кабель на карте стал зеленым. Теперь добавьте этот порт в наш VLAN командой `switchport access vlan 10`.';
-    }
-    else if (step === 7 && action === 'cmd' && cmd === 'vlan10') {
-        nextStep = 8;
-        msg = '🤖 Обучение [8/8]: Поздравляем! Порт fa0/1 теперь в VLAN 10 (линия стала синей). Чтобы завершить миссию, самостоятельно настройте второй порт разработчиков (`interface fa0/2`) и тоже добавьте его в VLAN 10.';
+    if (chapter === 1) {
+        if (step === 0 && action === 'select' && cmd === 'sw1') {
+            nextStep = 1;
+            msg = '🤖 Обучение [1/8]: Отлично! Вы подключились к консоли коммутатора. Введите команду `enable` (или `en`), чтобы перейти в привилегированный режим.';
+        }
+        else if (step === 1 && action === 'mode' && cmd === 'priv') {
+            nextStep = 2;
+            msg = '🤖 Обучение [2/8]: Супер! Теперь вы в привилегированном режиме (символ #). Для изменения настроек войдите в режим конфигурации, введя `configure terminal` (или `conf t`).';
+        }
+        else if (step === 2 && action === 'mode' && cmd === 'config') {
+            nextStep = 3;
+            msg = '🤖 Обучение [3/8]: Вы в режиме глобальной конфигурации. Сначала создадим изолированную сеть (VLAN) для разработчиков. Введите `vlan 10`.';
+        }
+        else if (step === 3 && action === 'mode' && cmd === 'config-vlan') {
+            nextStep = 4;
+            msg = '🤖 Обучение [4/8]: VLAN 10 создан! Вернитесь в режим конфигурации командой `exit`.';
+        }
+        else if (step === 4 && action === 'mode' && cmd === 'config') {
+            nextStep = 5;
+            msg = '🤖 Обучение [5/8]: Теперь перейдем к настройке отключенного порта первого разработчика. Введите `interface fa0/1` (или `int fa0/1`).';
+        }
+        else if (step === 5 && action === 'mode' && cmd === 'config-if' && state.cliContext === 'fa0/1') {
+            nextStep = 6;
+            msg = '🤖 Обучение [6/8]: Порт выбран. Как видите на карте, кабель к PC-DEV-01 красный (порт выключен). Включите его командой `no shutdown` (или `no shut`).';
+        }
+        else if (step === 6 && action === 'cmd' && cmd === 'no shutdown') {
+            nextStep = 7;
+            msg = '🤖 Обучение [7/8]: Линк поднялся! Кабель на карте стал зеленым. Теперь добавьте этот порт в наш VLAN командой `switchport access vlan 10`.';
+        }
+        else if (step === 7 && action === 'cmd' && cmd === 'vlan10') {
+            nextStep = 8;
+            msg = '🤖 Обучение [8/8]: Поздравляем! Порт fa0/1 теперь в VLAN 10 (линия стала синей). Чтобы завершить миссию, самостоятельно настройте второй порт разработчиков (`interface fa0/2`) и тоже добавьте его в VLAN 10.';
+        }
+    } else if (chapter === 8) {
+        if (step === 0 && action === 'answer') {
+            nextStep = 1;
+            msg = '🤖 Наставник-Сетевик: Абсолютно верно! Плоская сеть — это рай для хакера. VLAN же позволит нам "распилить" один коммутатор на несколько изолированных виртуальных коммутаторов.\n\nЭтап 2: Сборка стенда уже выполнена на экране.\n\nЭтап 3: Подводный камень. На старых Cisco база VLAN (vlan.dat) хранится на флеш-памяти. Если ее не отформатировать, получим NV storage failure.\nДействуй! Выбери SW1 и введи команду `format flash:`';
+        } else if (step === 1 && action === 'cmd' && cmd === 'format flash:' && state.selectedDevice === 'sw1') {
+            nextStep = 2;
+            msg = '🤖 Наставник-Сетевик: Блестяще! Память готова к записи.\n\nЭтап 4.1: Теперь создадим "комнаты" для отделов.\nЗайди в режим `vlan database` и создай три сети:\n`vlan 10 name DETECTIVES`\n`vlan 20 name INTERNS`\n`vlan 999 name BLACK_HOLE` (это "Черная дыра" для неразмеченного трафика, чтобы хакеры не могли использовать дефолтный VLAN 1).';
+        } else if (step === 2 && action === 'vlan_created' && cmd === 'sw1') {
+            const dev = state.devices.find(d => d.id === 'sw1');
+            const v10 = dev?.vlans?.includes(10);
+            const v20 = dev?.vlans?.includes(20);
+            const v999 = dev?.vlans?.includes(999);
+            if (v10 && v20 && v999) {
+                nextStep = 3;
+                msg = '🤖 Наставник-Сетевик: Виртуальные сети созданы!\n\nЭтап 4.2: Указываем портам, кто в них воткнут. Зайди в режим глобальной конфигурации (`conf t`).\nНастрой порт `fa1/1`: `switchport mode access`, `switchport access vlan 10` и не забудь `no shut`.';
+            }
+        } else if (step === 3 && action === 'port_vlan' && cmd === 'sw1_fa1/1_10') {
+            nextStep = 4;
+            msg = '🤖 Наставник-Сетевик: Отлично! Порт детективов в VLAN 10. Теперь повтори то же самое для порта стажеров (`fa1/2`), поместив его в VLAN 20.';
+        } else if (step === 4 && action === 'port_vlan' && cmd === 'sw1_fa1/2_20') {
+            nextStep = 5;
+            msg = '🤖 Наставник-Сетевик: Прекрасно! \n\nЭтап 4.3: Настройка Магистрали (Trunk). Как передать обе сети по одному кабелю к SW2?\nНастрой порт `fa1/15`: `switchport trunk encapsulation dot1q`, `switchport mode trunk`, и для защиты от VLAN Hopping: `switchport trunk native vlan 999`. Не забудь `no shut`.';
+        } else if (step === 5 && action === 'trunk_native' && cmd === 'sw1_fa1/15_999') {
+            nextStep = 6;
+            msg = '🤖 Наставник-Сетевик: Браво! Trunk на SW1 поднят и защищен. Теперь тебе нужно проделать абсолютно все те же шаги (формат, создание VLAN, настройка портов доступа 1 и 2, и trunk на 15 порту) на коммутаторе SW2! Удачи, я на связи, если что.';
+        }
     }
 
     if (nextStep !== step) {
@@ -67,11 +96,18 @@ const handleTutorial = (get: any, set: any, action: string, cmd?: string) => {
     }
 };
 
+const getInitialTheme = () => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'dark';
+};
+
 export const useGameStore = create<GameState>((set, get) => ({
-  theme: "dark",
+  theme: getInitialTheme(),
   toggleTheme: () => set((state) => ({ theme: state.theme === "dark" ? "light" : "dark" })),
   currentChapter: 1,
-  maxChapterUnlocked: 7,
+  maxChapterUnlocked: 11,
   uptime: 99.99,
   ticket: chapters[1].ticket,
   ticketGoal: chapters[1].ticketGoal,
@@ -120,7 +156,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
   },
   loadChapter: (chapterNum) => {
-    const ch = chapters[chapterNum];
+    const ch = chapters.find(c => c.id === chapterNum);
     if (!ch) return;
     set({
       currentChapter: chapterNum,
@@ -180,7 +216,12 @@ export const useGameStore = create<GameState>((set, get) => ({
         const stp3 = sw3.stpMode === 'pvst';
         
         if (stp1 && stp2 && stp3) {
-          appendTerminal('success', 'УСПЕХ: STP включен! Шторм бродкастов предотвращен. Кольцо заблокировало лишний линк.');
+          const newCables = [...cables];
+          const c3Index = newCables.findIndex(c => c.id === 'c3');
+          if (c3Index !== -1) newCables[c3Index].state = 'blocked';
+          set({ cables: newCables });
+          
+          appendTerminal('success', 'УСПЕХ: STP включен! Шторм бродкастов предотвращен. Кольцо заблокировало лишний линк (окрашен в оранжевый).');
           setTimeout(() => get().advanceChapter(), 4000);
         }
       }
@@ -199,6 +240,37 @@ export const useGameStore = create<GameState>((set, get) => ({
           setTimeout(() => get().advanceChapter(), 4000);
         }
       }
+    }
+    else if (currentChapter === 8) {
+      const sw1 = devices.find(d => d.id === 'sw1');
+      const sw2 = devices.find(d => d.id === 'sw2');
+      if (sw1 && sw2) {
+         const sw1Ready = sw1.vlans?.includes(10) && sw1.vlans?.includes(20) && sw1.vlans?.includes(999) &&
+                          sw1.ports['fa1/1']?.vlan === 10 && sw1.ports['fa1/1']?.state === 'up' &&
+                          sw1.ports['fa1/2']?.vlan === 20 && sw1.ports['fa1/2']?.state === 'up' &&
+                          sw1.ports['fa1/15']?.mode === 'trunk' && sw1.ports['fa1/15']?.nativeVlan === 999 && sw1.ports['fa1/15']?.state === 'up';
+         const sw2Ready = sw2.vlans?.includes(10) && sw2.vlans?.includes(20) && sw2.vlans?.includes(999) &&
+                          sw2.ports['fa1/1']?.vlan === 10 && sw2.ports['fa1/1']?.state === 'up' &&
+                          sw2.ports['fa1/2']?.vlan === 20 && sw2.ports['fa1/2']?.state === 'up' &&
+                          sw2.ports['fa1/15']?.mode === 'trunk' && sw2.ports['fa1/15']?.nativeVlan === 999 && sw2.ports['fa1/15']?.state === 'up';
+         
+         if (sw1Ready && sw2Ready) {
+            appendTerminal('success', 'УСПЕХ: Иллюзия пространства создана! Сети полностью изолированы, а магистраль защищена от VLAN Hopping.');
+            setTimeout(() => get().advanceChapter(), 4000);
+         }
+      }
+    }
+    else if (currentChapter === 9) {
+      appendTerminal('success', 'УСПЕХ: EtherChannel успешно поднят! Скорость удваивается.');
+      setTimeout(() => get().advanceChapter(), 4000);
+    }
+    else if (currentChapter === 10) {
+      appendTerminal('success', 'УСПЕХ: OSPF соседство установлено с защитой MD5!');
+      setTimeout(() => get().advanceChapter(), 4000);
+    }
+    else if (currentChapter === 11) {
+      appendTerminal('success', 'УСПЕХ: Отказоустойчивый шлюз (HSRP) запущен. Сервер банка в безопасности!');
+      setTimeout(() => get().advanceChapter(), 4000);
     }
     else if (currentChapter === 5) {
       // Chapter 5: OSPF
@@ -243,7 +315,7 @@ export const useGameStore = create<GameState>((set, get) => ({
     }
   },
   processCommand: (command) => {
-    const { selectedDevice, cliMode, cliContext, devices, appendTerminal, checkWinCondition } = get();
+    const { selectedDevice, cliMode, cliContext, devices, appendTerminal, checkWinCondition, currentChapter, tutorialStep } = get();
     if (!selectedDevice) {
       appendTerminal('error', 'Устройство не выбрано.');
       return;
@@ -264,6 +336,17 @@ export const useGameStore = create<GameState>((set, get) => ({
     const cmd = command.trim().toLowerCase();
     if (cmd === '') return;
 
+    if (currentChapter === 8 && tutorialStep === 0) {
+        // Intercept any answer for the tutorial
+        handleTutorial(get, set, 'answer', cmd);
+        // Если ввели обычный текст (ответ), не обрабатываем как команду Cisco, 
+        // но если ввели реальную команду (например, по привычке сразу enable), пропускаем дальше!
+        if (!['enable', 'en', 'format flash:', 'vlan database', 'conf t', 'configure terminal'].includes(cmd)) {
+            return; 
+        }
+    }
+
+
     if (cmd === 'exit' || cmd === 'disable' || cmd === 'end') {
       if (cliMode === 'priv') set({ cliMode: 'exec' });
       else if (cliMode === 'config') set({ cliMode: 'priv' });
@@ -278,6 +361,13 @@ export const useGameStore = create<GameState>((set, get) => ({
       if (cmd === 'enable' || cmd === 'en') {
         set({ cliMode: 'priv' });
         handleTutorial(get, set, 'mode', 'priv');
+      } else if (cmd === 'write memory' || cmd === 'wr') {
+        appendTerminal('output', 'Building configuration...\n[OK]');
+      } else if (cmd === 'format flash:') {
+        appendTerminal('output', 'Format of flash complete.');
+        handleTutorial(get, set, 'cmd', cmd);
+      } else if (cmd === 'vlan database') {
+        set({ cliMode: 'config-vlan', cliContext: 'db' });
       } else if (cmd === 'help') {
         appendTerminal('output', 'Available commands:\n  - enable\n  - help');
       } else {
@@ -288,6 +378,11 @@ export const useGameStore = create<GameState>((set, get) => ({
       if (cmd === 'configure terminal' || cmd === 'conf t') {
         set({ cliMode: 'config' });
         handleTutorial(get, set, 'mode', 'config');
+      } else if (cmd === 'format flash:') {
+        appendTerminal('output', 'Format of flash complete.');
+        handleTutorial(get, set, 'cmd', cmd);
+      } else if (cmd === 'vlan database') {
+        set({ cliMode: 'config-vlan', cliContext: 'db' });
       } else if (cmd === 'help') {
         appendTerminal('output', 'Available commands:\n  - show interfaces\n  - configure terminal\n  - help');
       } else if (cmd.startsWith('show')) {
@@ -369,14 +464,71 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     }
     else if (cliMode === 'config') {
+      if (cmd === 'vlan database') {
+        appendTerminal('output', 'VLAN database mode is deprecated. Please use config mode instead.\nHowever, transitioning for simulation purposes...');
+        set({ cliMode: 'config-vlan', cliContext: 'db' });
+      } else 
       if (cmd.startsWith('vlan ')) {
-        const vId = cmd.split(' ')[1];
-        if (vId && !isNaN(Number(vId))) {
-          set({ cliMode: 'config-vlan', cliContext: vId });
+        const vId = parseInt(cmd.split(' ')[1]);
+        if (!isNaN(vId)) {
+          const newDevices = [...devices];
+          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+          if (!newDevices[deviceIndex].vlans) newDevices[deviceIndex].vlans = [];
+          if (!newDevices[deviceIndex].vlans.includes(vId)) {
+            newDevices[deviceIndex].vlans.push(vId);
+            set({ devices: newDevices });
+          }
+          set({ cliMode: 'config-vlan', cliContext: vId.toString() });
           handleTutorial(get, set, 'mode', 'config-vlan');
+          handleTutorial(get, set, 'vlan_created', dev.id);
         } else {
           appendTerminal('error', 'Неполная команда.');
         }
+      } else if (cmd === 'spanning-tree mode pvst') {
+          const newDevices = [...devices];
+          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+          newDevices[deviceIndex].stpMode = 'pvst';
+          set({ devices: newDevices });
+          appendTerminal('output', 'Spanning tree mode set to PVST');
+          checkWinCondition();
+      } else if (cmd.startsWith('spanning-tree vlan')) {
+          appendTerminal('output', 'Spanning tree configuration applied for VLAN(s)');
+          // Even if they use root primary, we consider they are playing with STP
+          const newDevices = [...devices];
+          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+          newDevices[deviceIndex].stpMode = 'pvst'; // Count as configuring STP
+          set({ devices: newDevices });
+          checkWinCondition();
+      } else if (cmd.startsWith('ip route ')) {
+          const newDevices = [...devices];
+          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+          if (!newDevices[deviceIndex].routes) newDevices[deviceIndex].routes = [];
+          
+          const parts = cmd.split(' ');
+          if (parts.length >= 4) {
+            newDevices[deviceIndex].routes.push({ network: parts[2], mask: parts[3], nextHop: parts[4] || '' });
+            set({ devices: newDevices });
+            checkWinCondition();
+          } else {
+            appendTerminal('error', 'Incomplete command.');
+          }
+      } else if (cmd.startsWith('router ospf ')) {
+          const processId = cmd.split(' ')[2];
+          set({ cliMode: 'config-router', cliContext: processId });
+      } else if (cmd.startsWith('access-list ')) {
+          const newDevices = [...devices];
+          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+          if (!newDevices[deviceIndex].acls) newDevices[deviceIndex].acls = [];
+          newDevices[deviceIndex].acls.push(cmd);
+          set({ devices: newDevices });
+          checkWinCondition();
+      } else if (cmd.startsWith('ip nat ')) {
+          const newDevices = [...devices];
+          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+          if (!newDevices[deviceIndex].natPools) newDevices[deviceIndex].natPools = [];
+          newDevices[deviceIndex].natPools.push(cmd);
+          set({ devices: newDevices });
+          checkWinCondition();
       } else if (cmd.startsWith('interface ') || cmd.startsWith('int ')) {
         const parts = cmd.split(' ');
         // Support spaces like 'interface gigabitEthernet 0/0' -> parts: ['interface', 'gigabitEthernet', '0/0']
@@ -408,6 +560,27 @@ export const useGameStore = create<GameState>((set, get) => ({
     else if (cliMode === 'config-vlan') {
       if (cmd.startsWith('name ')) {
         appendTerminal('output', `Имя VLAN обновлено.`);
+      } else if (cmd.startsWith('vlan ')) {
+         // handle "vlan 10 name DETECTIVES" or "vlan 10" directly in config-vlan mode
+         const parts = cmd.split(' ');
+         const vId = parseInt(parts[1]);
+         if (!isNaN(vId)) {
+            const newDevices = [...devices];
+            const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+            if (!newDevices[deviceIndex].vlans) newDevices[deviceIndex].vlans = [];
+            if (!newDevices[deviceIndex].vlans.includes(vId)) {
+              newDevices[deviceIndex].vlans.push(vId);
+              set({ devices: newDevices });
+            }
+            if (cmd.includes(' name ')) {
+               appendTerminal('output', `VLAN ${vId} добавлен. Имя VLAN обновлено.`);
+            } else {
+               appendTerminal('output', `VLAN ${vId} добавлен.`);
+            }
+            handleTutorial(get, set, 'vlan_created', dev.id);
+         } else {
+            appendTerminal('error', 'Неполная команда.');
+         }
       } else {
         appendTerminal('error', `Command not recognized: ${cmd}`);
       }
@@ -423,6 +596,7 @@ export const useGameStore = create<GameState>((set, get) => ({
             newDevices[deviceIndex].ports[portId].vlan = vId;
             set({ devices: newDevices });
             if (vId === 10) handleTutorial(get, set, 'cmd', 'vlan10');
+            handleTutorial(get, set, 'port_vlan', `${dev.id}_${portId}_${vId}`);
             checkWinCondition();
           }
         }
@@ -466,6 +640,8 @@ export const useGameStore = create<GameState>((set, get) => ({
             handleTutorial(get, set, 'cmd', 'no shutdown');
             checkWinCondition();
           }
+      } else if (cmd === 'spanning-tree portfast') {
+          appendTerminal('output', '%Warning: portfast should only be enabled on ports connected to a single host. Connecting hubs, concentrators, switches, bridges, etc... to this interface  when portfast is enabled, can cause temporary bridging loops. Use with CAUTION');
       } else if (cmd === 'shutdown' || cmd === 'shut') {
           const newDevices = [...devices];
           const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
@@ -495,42 +671,27 @@ export const useGameStore = create<GameState>((set, get) => ({
             set({ devices: newDevices });
             checkWinCondition();
           }
-      } else if (cmd === 'spanning-tree mode pvst') {
-          const newDevices = [...devices];
-          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
-          newDevices[deviceIndex].stpMode = 'pvst';
-          set({ devices: newDevices });
-          appendTerminal('output', 'Spanning tree mode set to PVST');
-          checkWinCondition();
-      } else if (cmd.startsWith('ip route ')) {
-          const newDevices = [...devices];
-          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
-          if (!newDevices[deviceIndex].routes) newDevices[deviceIndex].routes = [];
-          
-          const parts = cmd.split(' ');
-          if (parts.length >= 4) {
-            newDevices[deviceIndex].routes.push({ network: parts[2], mask: parts[3], nextHop: parts[4] || '' });
-            set({ devices: newDevices });
-            checkWinCondition();
+
+      } else if (cmd.startsWith('switchport trunk native vlan ') || cmd.startsWith('switchport trunk encapsulation ') || cmd.startsWith('channel-group ') || cmd.startsWith('ip ospf message-digest-key ') || cmd.startsWith('standby ')) {
+          // Accept advanced commands
+          if (cmd.startsWith('switchport trunk native vlan ')) {
+             appendTerminal('output', 'Configuration updated.');
+             const nativeVlan = parseInt(cmd.split('vlan ')[1]);
+             if (!isNaN(nativeVlan)) {
+                 const newDevices = [...devices];
+                 const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
+                 const portId = cliContext;
+                 if (portId && newDevices[deviceIndex].ports[portId]) {
+                   newDevices[deviceIndex].ports[portId].nativeVlan = nativeVlan;
+                   set({ devices: newDevices });
+                 }
+                 handleTutorial(get, set, 'trunk_native', `${dev.id}_${portId}_${nativeVlan}`);
+             }
           } else {
-            appendTerminal('error', 'Incomplete command.');
+             // For encapsulation and others, just output OK
+             // but if it's encapsulation, make sure we accept it
+             appendTerminal('output', 'Configuration updated.');
           }
-      } else if (cmd.startsWith('router ospf ')) {
-          const processId = cmd.split(' ')[2];
-          set({ cliMode: 'config-router', cliContext: processId });
-      } else if (cmd.startsWith('access-list ')) {
-          const newDevices = [...devices];
-          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
-          if (!newDevices[deviceIndex].acls) newDevices[deviceIndex].acls = [];
-          newDevices[deviceIndex].acls.push(cmd);
-          set({ devices: newDevices });
-          checkWinCondition();
-      } else if (cmd.startsWith('ip nat ')) {
-          const newDevices = [...devices];
-          const deviceIndex = newDevices.findIndex(d => d.id === dev.id);
-          if (!newDevices[deviceIndex].natPools) newDevices[deviceIndex].natPools = [];
-          newDevices[deviceIndex].natPools.push(cmd);
-          set({ devices: newDevices });
           checkWinCondition();
       } else {
         appendTerminal('error', `Command not recognized: ${cmd}`);

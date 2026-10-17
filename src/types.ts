@@ -6,6 +6,7 @@ export interface Port {
   state: 'up' | 'down';
   vlan?: number;
   mode?: 'access' | 'trunk';
+  nativeVlan?: number;
   aclIn?: string;
   aclOut?: string;
   nat?: 'inside' | 'outside';
@@ -22,6 +23,7 @@ export interface Device {
   ospfNetworks?: string[];
   acls?: string[];
   natPools?: string[];
+  vlans?: number[];
 };
 
 export interface Cable {

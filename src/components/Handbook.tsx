@@ -4,7 +4,7 @@ import { Prism as SyntaxHighlighterOriginal } from 'react-syntax-highlighter';
 const SyntaxHighlighter = SyntaxHighlighterOriginal as any;
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { handbookData, handbookCategories } from '../data/handbook';
-import { Book, ChevronRight, ChevronDown, Terminal, Network, Route, Server, Shield, Stethoscope } from 'lucide-react';
+import { Book, ChevronRight, ChevronDown, Terminal, Network, Route, Server, Shield, Stethoscope, TerminalSquare } from 'lucide-react';
 import { cn } from '../utils';
 
 interface HandbookProps {

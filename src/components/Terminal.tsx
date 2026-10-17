@@ -46,11 +46,11 @@ export default function Terminal() {
       if (!selectedDevice) return;
       
       const cmdsByMode: Record<string, string[]> = {
-        'exec': ['enable', 'ping', 'traceroute', 'help'],
-        'priv': ['configure terminal', 'show vlan', 'show interfaces', 'show interfaces trunk', 'show running-config', 'show ip interface brief', 'show ip route', 'exit', 'help', 'ping', 'traceroute', 'write memory'],
-        'config': ['interface fastEthernet 0/1', 'interface fastEthernet 0/2', 'interface fastEthernet 0/3', 'interface fastEthernet 0/4', 'interface fastEthernet 0/24', 'interface gigabitEthernet 0/0', 'interface gigabitEthernet 0/1', 'interface range', 'vlan 10', 'vlan 20', 'vlan 30', 'vlan 40', 'ip route', 'router ospf', 'ip dhcp pool', 'access-list', 'hostname', 'enable secret', 'line console 0', 'exit'],
+        'exec': ['enable', 'ping', 'traceroute', 'format flash:', 'vlan database', 'help'],
+        'priv': ['configure terminal', 'show vlan', 'show interfaces', 'show interfaces trunk', 'show running-config', 'show ip interface brief', 'show ip route', 'format flash:', 'vlan database', 'exit', 'help', 'ping', 'traceroute', 'write memory'],
+        'config': ['interface fastEthernet 0/1', 'interface fastEthernet 0/2', 'interface fastEthernet 0/3', 'interface fastEthernet 0/4', 'interface fastEthernet 0/24', 'interface gigabitEthernet 0/0', 'interface gigabitEthernet 0/1', 'interface range', 'vlan 10', 'vlan 20', 'vlan 30', 'vlan 40', 'spanning-tree mode pvst', 'spanning-tree vlan 1 root primary', 'spanning-tree vlan 1 priority 4096', 'ip route', 'router ospf', 'ip dhcp pool', 'access-list', 'hostname', 'enable secret', 'line console 0', 'exit'],
         'config-vlan': ['name', 'exit'],
-        'config-if': ['switchport mode access', 'switchport mode trunk', 'switchport access vlan', 'switchport trunk allowed vlan', 'switchport port-security', 'no shutdown', 'shutdown', 'ip address', 'description', 'speed', 'duplex', 'ip access-group', 'ip nat inside', 'ip nat outside', 'exit'],
+        'config-if': ['switchport mode access', 'switchport mode trunk', 'switchport access vlan', 'switchport trunk allowed vlan', 'switchport trunk native vlan', 'switchport trunk encapsulation dot1q', 'switchport port-security', 'channel-group', 'spanning-tree portfast', 'spanning-tree mode pvst', 'no shutdown', 'shutdown', 'ip address', 'description', 'speed', 'duplex', 'ip access-group', 'ip nat inside', 'ip nat outside', 'exit'],
         'config-router': ['network', 'default-information originate', 'exit']
       };
 
@@ -87,11 +87,11 @@ export default function Terminal() {
       if (!selectedDevice || !input) return;
 
             const cmdsByMode: Record<string, string[]> = {
-        'exec': ['enable', 'ping', 'traceroute', 'help'],
-        'priv': ['configure terminal', 'show vlan', 'show interfaces', 'show interfaces trunk', 'show running-config', 'show ip interface brief', 'show ip route', 'exit', 'help', 'ping', 'traceroute', 'write memory'],
-        'config': ['interface fastEthernet 0/1', 'interface fastEthernet 0/2', 'interface fastEthernet 0/3', 'interface fastEthernet 0/4', 'interface fastEthernet 0/24', 'interface gigabitEthernet 0/0', 'interface gigabitEthernet 0/1', 'interface range', 'vlan 10', 'vlan 20', 'vlan 30', 'vlan 40', 'ip route', 'router ospf', 'ip dhcp pool', 'access-list', 'hostname', 'enable secret', 'line console 0', 'exit'],
+        'exec': ['enable', 'ping', 'traceroute', 'format flash:', 'vlan database', 'help'],
+        'priv': ['configure terminal', 'show vlan', 'show interfaces', 'show interfaces trunk', 'show running-config', 'show ip interface brief', 'show ip route', 'format flash:', 'vlan database', 'exit', 'help', 'ping', 'traceroute', 'write memory'],
+        'config': ['interface fastEthernet 0/1', 'interface fastEthernet 0/2', 'interface fastEthernet 0/3', 'interface fastEthernet 0/4', 'interface fastEthernet 0/24', 'interface gigabitEthernet 0/0', 'interface gigabitEthernet 0/1', 'interface range', 'vlan 10', 'vlan 20', 'vlan 30', 'vlan 40', 'spanning-tree mode pvst', 'spanning-tree vlan 1 root primary', 'spanning-tree vlan 1 priority 4096', 'ip route', 'router ospf', 'ip dhcp pool', 'access-list', 'hostname', 'enable secret', 'line console 0', 'exit'],
         'config-vlan': ['name', 'exit'],
-        'config-if': ['switchport mode access', 'switchport mode trunk', 'switchport access vlan', 'switchport trunk allowed vlan', 'switchport port-security', 'no shutdown', 'shutdown', 'ip address', 'description', 'speed', 'duplex', 'ip access-group', 'ip nat inside', 'ip nat outside', 'exit'],
+        'config-if': ['switchport mode access', 'switchport mode trunk', 'switchport access vlan', 'switchport trunk allowed vlan', 'switchport trunk native vlan', 'switchport trunk encapsulation dot1q', 'switchport port-security', 'channel-group', 'spanning-tree portfast', 'spanning-tree mode pvst', 'no shutdown', 'shutdown', 'ip address', 'description', 'speed', 'duplex', 'ip access-group', 'ip nat inside', 'ip nat outside', 'exit'],
         'config-router': ['network', 'default-information originate', 'exit']
       };
 
