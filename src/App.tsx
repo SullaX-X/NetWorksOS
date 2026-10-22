@@ -42,9 +42,21 @@ export default function App() {
           <Terminal />
         </section>
       </main>
-      <footer className="h-8 bg-indigo-50 dark:bg-indigo-600 border-t border-indigo-100 dark:border-transparent flex items-center px-6 justify-between shrink-0 text-[10px] font-bold uppercase tracking-widest text-indigo-900 dark:text-white">
-        <span>Статус симуляции: Активен</span>
-        <span>Нажмите [ENTER] для выполнения команды</span>
+      <footer className="h-8 bg-slate-100 dark:bg-[#0f172a] border-t border-slate-200 dark:border-slate-800 flex items-center px-6 justify-between shrink-0 text-[10px] font-mono tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-4">
+          <span className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            Cisco IOS Engine v15.2
+          </span>
+          <span className="hidden sm:inline text-slate-400">|</span>
+          <span className="hidden sm:inline">Двойной клик на узел: инспектор портов и ARP</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="hidden md:inline text-slate-400">[Tab] Дополнение</span>
+          <span className="hidden md:inline text-slate-400">[↑/↓] История</span>
+          <span className="hidden md:inline text-slate-400">[?] Команды</span>
+          <span className="text-indigo-600 dark:text-indigo-400 font-bold">[Enter] Выполнить</span>
+        </div>
       </footer>
     </div>
   );
