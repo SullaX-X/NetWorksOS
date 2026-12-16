@@ -1,8 +1,0 @@
-{
-  "name": "Network Odyssey",
-  "description": "Интерактивный симулятор сетей и тренажер командной строки Cisco CLI с практическими заданиями, визуализацией топологии и подробным справочником.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

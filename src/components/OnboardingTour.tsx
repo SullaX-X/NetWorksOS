@@ -80,7 +80,7 @@ export default function OnboardingTour() {
       placement: 'center',
       content: (
         <div className="text-left">
-          <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">🚀 CyberSec Odyssey</h2>
+          <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">CyberSec Odyssey</h2>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
             Добро пожаловать в интерактивный тренажер по сетевой безопасности! Здесь собраны симулятор Cisco IOS, калькуляторы сетей, форензика пакетов, Linux Hardening и криптолаборатории.
           </p>

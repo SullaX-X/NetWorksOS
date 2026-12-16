@@ -95,55 +95,55 @@ const handleTutorial = (get: () => GameState, set: (partial: Partial<GameState>)
   if (chapter === 1) {
     if (step === 0 && action === 'select' && cmd === 'sw1') {
       nextStep = 1;
-      msg = '🤖 Обучение [1/8]: Вы подключились к консоли коммутатора. Введите `enable` (или `en`).';
+      msg = '[Шаг 1/8] Вы подключились к консоли коммутатора. Введите `enable` (или `en`).';
     } else if (step === 1 && action === 'mode' && cmd === 'priv') {
       nextStep = 2;
-      msg = '🤖 Обучение [2/8]: Вы в привилегированном режиме (#). Войдите в конфигурацию: `configure terminal` (или `conf t`).';
+      msg = '[Шаг 2/8] Вы в привилегированном режиме (#). Войдите в конфигурацию: `configure terminal` (или `conf t`).';
     } else if (step === 2 && action === 'mode' && cmd === 'config') {
       nextStep = 3;
-      msg = '🤖 Обучение [3/8]: Создайте изолированную сеть для разработчиков: `vlan 10`.';
+      msg = '[Шаг 3/8] Создайте изолированную сеть для разработчиков: `vlan 10`.';
     } else if (step === 3 && action === 'mode' && cmd === 'config-vlan') {
       nextStep = 4;
-      msg = '🤖 Обучение [4/8]: VLAN 10 создан! Вернитесь назад командой `exit`.';
+      msg = '[Шаг 4/8] VLAN 10 создан! Вернитесь назад командой `exit`.';
     } else if (step === 4 && action === 'mode' && cmd === 'config') {
       nextStep = 5;
-      msg = '🤖 Обучение [5/8]: Перейдите к порту первого разработчика: `interface fa0/1`.';
+      msg = '[Шаг 5/8] Перейдите к порту первого разработчика: `interface fa0/1`.';
     } else if (step === 5 && action === 'mode' && cmd === 'config-if' && state.cliContext === 'fa0/1') {
       nextStep = 6;
-      msg = '🤖 Обучение [6/8]: Порт административно выключен. Поднимите его: `no shutdown` (или `no shut`).';
+      msg = '[Шаг 6/8] Порт административно выключен. Поднимите его: `no shutdown` (или `no shut`).';
     } else if (step === 6 && action === 'cmd' && cmd === 'no shutdown') {
       nextStep = 7;
-      msg = '🤖 Обучение [7/8]: Линк поднялся! Теперь привяжите порт к VLAN 10: `switchport access vlan 10`.';
+      msg = '[Шаг 7/8] Линк поднялся! Теперь привяжите порт к VLAN 10: `switchport access vlan 10`.';
     } else if (step === 7 && action === 'cmd' && cmd === 'vlan10') {
       nextStep = 8;
-      msg = '🤖 Обучение [8/8]: Отлично! Теперь самостоятельно настройте порт `fa0/2` (no shut + VLAN 10).';
+      msg = '[Шаг 8/8] Отлично! Теперь самостоятельно настройте порт `fa0/2` (no shut + VLAN 10).';
     }
   } else if (chapter === 8) {
     if (step === 0 && action === 'answer') {
       nextStep = 1;
       msg =
-        '🤖 Наставник-Сетевик: Верно! Плоская сеть позволяет снифферу видеть чужой трафик. VLAN логически делит коммутатор на изолированные L2-сегменты.\n\nШаг 1: На старых Cisco база vlan.dat хранится на флеш-памяти. Выбери SW1 и введи `format flash:`';
+        '[Подсказка] Верно! Плоская сеть позволяет снифферу видеть чужой трафик. VLAN логически делит коммутатор на изолированные L2-сегменты.\n\nШаг 1: На старых Cisco база vlan.dat хранится на флеш-памяти. Выбери SW1 и введи `format flash:`';
     } else if (step === 1 && action === 'cmd' && cmd === 'format flash:' && state.selectedDevice === 'sw1') {
       nextStep = 2;
       msg =
-        '🤖 Наставник-Сетевик: Отлично! Теперь зайди в `vlan database` и создай:\n`vlan 10 name FINANCE`\n`vlan 20 name GUESTS`\n`vlan 999 name BLACK_HOLE`';
+        '[Подсказка] Отлично! Теперь зайди в `vlan database` и создай:\n`vlan 10 name FINANCE`\n`vlan 20 name GUESTS`\n`vlan 999 name BLACK_HOLE`';
     } else if (step === 2 && action === 'vlan_created' && cmd === 'sw1') {
       const dev = state.devices.find((d) => d.id === 'sw1');
       if (dev?.vlans?.includes(10) && dev.vlans.includes(20) && dev.vlans.includes(999)) {
         nextStep = 3;
         msg =
-          '🤖 Наставник-Сетевик: VLAN созданы! Зайди в `conf t`, настрой `fa1/1` (access vlan 10 + no shut) и `fa1/2` (access vlan 20 + no shut).';
+          '[Подсказка] VLAN созданы! Зайди в `conf t`, настрой `fa1/1` (access vlan 10 + no shut) и `fa1/2` (access vlan 20 + no shut).';
       }
     } else if (step === 3 && action === 'port_vlan' && cmd === 'sw1_fa1/1_10') {
       nextStep = 4;
-      msg = '🤖 Наставник-Сетевик: Финансовый порт готов! Теперь настрой `fa1/2` в VLAN 20.';
+      msg = '[Подсказка] Финансовый порт готов! Теперь настрой `fa1/2` в VLAN 20.';
     } else if (step === 4 && action === 'port_vlan' && cmd === 'sw1_fa1/2_20') {
       nextStep = 5;
       msg =
-        '🤖 Наставник-Сетевик: Теперь настрой защищенный Trunk на `fa1/15`: `switchport trunk encapsulation dot1q`, `switchport mode trunk`, `switchport trunk native vlan 999`, `switchport nonegotiate`, `no shut`.';
+        '[Подсказка] Теперь настрой защищенный Trunk на `fa1/15`: `switchport trunk encapsulation dot1q`, `switchport mode trunk`, `switchport trunk native vlan 999`, `switchport nonegotiate`, `no shut`.';
     } else if (step === 5 && action === 'trunk_native' && cmd === 'sw1_fa1/15_999') {
       nextStep = 6;
-      msg = '🤖 Наставник-Сетевик: SW1 готов! Повтори настройку на SW2 (VLAN 10/20/999, access порты и защищенный trunk fa1/15).';
+      msg = '[Подсказка] SW1 готов! Повтори настройку на SW2 (VLAN 10/20/999, access порты и защищенный trunk fa1/15).';
     }
   }
 
