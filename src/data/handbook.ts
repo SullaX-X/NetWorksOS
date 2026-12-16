@@ -18,7 +18,8 @@ export const handbookCategories: HandbookCategory[] = [
   { id: 'services', title: 'Сетевые сервисы', icon: 'Server' },
   { id: 'security', title: 'Безопасность', icon: 'Shield' },
   { id: 'troubleshooting', title: 'Диагностика', icon: 'Stethoscope' },
-  { id: 'advanced', title: 'Практикум', icon: 'TerminalSquare' }
+  { id: 'advanced', title: 'Практикум CbS3', icon: 'TerminalSquare' },
+  { id: 'cbs-track', title: 'Конспекты CbS1–CbS8', icon: 'Lock' }
 ];
 
 export const handbookData: HandbookTopic[] = [
@@ -738,5 +739,144 @@ R2(config-if)# standby 1 ip 192.168.100.254
 1. На ПК запускаем бесконечный пинг до шлюза: \`ping 192.168.100.254 -t\`.
 2. Заходим на R1 и выключаем порт: \`interface f0/0 -> shutdown\`.
 3. Пинг на ПК "заикнется" на 1-2 секунды, а затем пойдет дальше. Зайди на R2, введи \`show standby\` и увидишь, что он забрал статус Active! Отказоустойчивость доказана.`
+  },
+  {
+    id: 'cbs1-ip-vlsm',
+    categoryId: 'cbs-track',
+    title: 'CbS1: IPv4, VLSM, Multicast и ARP',
+    content: `# Основы сетей (CbS1): Адресация и L2/L3
+
+## 1. Бинарный IPv4 (4 октета по 8 бит)
+Каждый октет представляет число от \`0\` до \`255\`. Веса бит: \`128, 64, 32, 16, 8, 4, 2, 1\`.
+Пример: \`178.101.89.7\` = \`10110010.01100101.01011001.00000111\` (важно дополнять ведущие нули до 8 бит!).
+
+## 2. Расчет подсетей VLSM
+Формула полезных хостов: \`2^n - 2\`, где \`n\` — биты под хосты (минус 2 уходит на Network ID и Broadcast).
+- 3 машины -> \`2^3 - 2 = 6\` -> \`n = 3\` -> маска \`/29\` (\`255.255.255.248\`).
+- 16 машин -> \`2^4 - 2 = 14\` (мало!), берем \`2^5 - 2 = 30\` -> \`/27\` (\`255.255.255.224\`).
+- 32 машины -> \`2^5 - 2 = 30\` (мало!), берем \`2^6 - 2 = 62\` -> \`/26\` (\`255.255.255.192\`).
+
+## 3. Multicast IPv4 -> MAC
+Диапазон Multicast IPv4: \`224.0.0.0/4\`. При отображении на Ethernet MAC берется префикс \`01:00:5e\`, 25-й бит всегда \`0\`, а младшие **23 бита** IP копируются в MAC:
+\`224.1.1.1\` -> \`01:00:5e:01:01:01\`.
+
+## 4. ARP и Gratuitous ARP
+- **ARP Request** уходит на широковещательный MAC \`FF:FF:FF:FF:FF:FF\`.
+- **ARP Reply** приходит напрямую (Unicast) с MAC-адресом целевого узла.
+- **Gratuitous ARP** — бесплатное объявление «мой IP соответствует моему MAC» (полезно для проверки дублей IP и HSRP failover, но используется атакующими в **ARP Spoofing / MITM**).`
+  },
+  {
+    id: 'cbs2-services',
+    categoryId: 'cbs-track',
+    title: 'CbS2: NTP, DNS (Loopback), DHCP и SSH',
+    content: `# Прикладные протоколы (CbS2)
+
+## 1. NTP (UDP порт 123)
+Синхронизация часов критична для логов SOC, TLS-сертификатов и Kerberos. В пакете передается 64-битный **Transmit Timestamp**.
+
+## 2. DNS (UDP/TCP порт 53) и Loopback
+DNS вешают на логический интерфейс \`Loopback0\`, потому что физические порты могут упасть, а Loopback всегда \`UP\`.
+Имя \`my.site\` в DNS-пакете кодируется в формате меток (length-prefixed labels): \`[2]my[4]site[0]\`, тип \`A\`, класс \`IN (0x0001)\`.
+
+## 3. DHCP (UDP порты 67/68) — DORA
+1. **D**iscover (клиент шлет Broadcast на \`255.255.255.255\`)
+2. **O**ffer (сервер предлагает IP)
+3. **R**equest (клиент подтверждает выбор)
+4. **A**cknowledge (сервер фиксирует аренду)
+**Важно:** \`ip dhcp excluded-address\` на Cisco нужно вводить **ДО** \`ip dhcp pool\`.
+
+## 4. SSH (TCP 22) против Telnet (TCP 23)
+Telnet передает логин и пароль открытым текстом. Для SSH на Cisco:
+\`\`\`bash
+hostname R1-SSH
+ip domain-name school21.local
+username admin privilege 15 secret pass
+crypto key generate rsa 1024
+line vty 0 4
+ login local
+ transport input ssh
+\`\`\`
+*(Без \`hostname\` и \`ip domain-name\` RSA-ключ не сгенерируется!)*`
+  },
+  {
+    id: 'cbs4-forensics',
+    categoryId: 'cbs-track',
+    title: 'CbS4: Анализ трафика, Endianness и Scapy',
+    content: `# Анализ трафика и Scapy (CbS4)
+
+## 1. Big-Endian vs Little-Endian
+- **Big-Endian (Network Byte Order):** старший байт идет первым (IPv4, TCP, EtherType). \`0x0311\` выглядит в дампе как \`03 11\`.
+- **Little-Endian (Intel / SMB / NTLMSSP):** младший байт идет первым! Диалект SMB \`0x0311\` в hex-дампе записан как \`11 03\`, а Session ID \`0x0000281CAC000069\` как \`69 00 00 ac 1c 28 00 00\`.
+
+## 2. Reverse Shell в дампе
+В отличие от Bind Shell (когда атакующий коннектится к жертве), при **Reverse Shell** жертва сама открывает исходящий TCP-сеанс на IP атакующего. В фильтрах SOC это выглядит как аномальное исходящее соединение, внутри которого видны команды (\`id\`, \`uname -a\`, \`whoami\`, \`cat /etc/passwd\`).
+
+## 3. Генерация пакетов в Scapy
+\`\`\`python
+from scapy.all import IP, TCP, Raw, send
+pkt = IP(dst="127.0.0.1") / TCP(dport=12345) / Raw(load="...")
+send(pkt) # L3 отправка (sendp() работает на L2)
+\`\`\``
+  },
+  {
+    id: 'cbs5-linux',
+    categoryId: 'cbs-track',
+    title: 'CbS5: Linux Hardening, DAC, Postfix и iptables',
+    content: `# Защита сервера Linux (CbS5)
+
+## 1. Права DAC: ловушка 770 vs 750 и /var
+- \`chmod 770\` дает группе \`rwx\` — участники группы могут **удалять** чужие файлы в директории! Для чтения без удаления нужно \`750\` (+ \`setgid\` \`2750\` для наследования группы).
+- \`chmod 777 /var\` в продакшене опасен (symlink/race-уязвимости); \`NOPASSWD: ALL\` в \`sudoers.d\` нарушает принцип наименьших привилегий. Проверяйте синтаксис через \`visudo -cf\`.
+
+## 2. SSH Hardening (\`sshd_config\`)
+- В OpenSSH действует правило **first-match-wins**! Если \`Include /etc/ssh/sshd_config.d/*.conf\` стоит на 1-й строке, файл cloud-init может перезаписать \`PasswordAuthentication no\`. Проверяйте реальный конфиг командой \`sshd -T\`.
+- Используйте ключи \`ed25519\`, отключайте \`X11Forwarding no\` и \`PermitRootLogin no\`.
+
+## 3. Postfix + Cron + Logwatch
+- Без \`relayhost\`, \`smtp_sasl_auth_enable = yes\` и \`smtp_tls_security_level = encrypt\` при \`inet_interfaces = loopback-only\` почта наружу не уйдет.
+- В \`cron.txt\` нужен \`--output mail\` и обязательный перенос строки \`\\n\` в конце файла.
+
+## 4. Firewall (\`iptables\` и \`ip6tables\`)
+Нельзя просто блокировать \`-p tcp --dport 80 -j DROP\` на \`*\`: это отрежет локальный \`127.0.0.1\` (\`-i lo -j ACCEPT\`) и оставит открытым IPv6 (\`ip6tables\`).`
+  },
+  {
+    id: 'cbs7-crypto-intro',
+    categoryId: 'cbs-track',
+    title: 'CbS7: Кодировки, XOR, Хеши и Инволюции',
+    content: `# Введение в криптографию (CbS7)
+
+## 1. Кодировки (не шифрование!)
+- **ASCII** — 7-битная таблица (латиница, цифры).
+- **UTF-8** — переменная длина (1–4 байта; кириллица занимает по 2 байта, например \`0xd1 0x81\` = \`с\`).
+- **Base64** — бинарно-текстовое представление по 6 бит на символ (\`=\` — padding).
+
+## 2. Алгебра XOR и инволюции
+Свойства: \`A XOR A = 0\`, \`A XOR 0 = A\`, \`(A XOR B) XOR A = B\`.
+Если шифрование \`E(P)\` сводится к посимвольному XOR с детерминированной маской \`M_i\`, зависящей только от индекса и ключа, то \`E\` является **инволюцией**: \`E(E(P)) = P\`.
+
+## 3. Хеш-функции и Соль
+- Хеш односторонний и обладает **лавинным эффектом** (~50% бит меняется при изменении 1 бита входа).
+- Длины: MD5 = 32 hex (128 бит), SHA-1 = 40 hex (160 бит), SHA-256 = 64 hex (256 бит), SHA-512 = 128 hex (512 бит).
+- **Радужные таблицы** ломаются случайной **солью** (уникальной на каждого пользователя); в продакшене для паролей используют медленные KDF (Argon2id, bcrypt, PBKDF2).`
+  },
+  {
+    id: 'cbs8-symmetric',
+    categoryId: 'cbs-track',
+    title: 'CbS8: Блочные режимы, RC4, AES и ChaCha20',
+    content: `# Симметричная криптография (CbS8)
+
+## 1. DES-ECB и утечка паттернов
+В режиме **ECB** одинаковые блоки (8 байт для DES, 16 байт для AES) всегда дают одинаковый шифртекст. Это позволяет проводить **атаку словарем блоков (Codebook)**.
+
+## 2. Режимы работы блочных шифров
+- **ECB:** \`C_i = E_K(P_i)\` — утечка структуры, блоки независимы.
+- **CBC:** \`C_i = E_K(P_i XOR C_{i-1})\` — при расшифровке \`P_i = D_K(C_i) XOR C_{i-1}\`. Поэтому даже без IV можно расшифровать блок 2 через **ECB + XOR с \`C_1\`**!
+- **CFB:** \`C_i = P_i XOR E_K(C_{i-1})\`
+- **OFB:** \`O_i = E_K(O_{i-1}), C_i = P_i XOR O_i\` (потоковый режим, расшифровка = шифрованию).
+- **CTR:** \`C_i = P_i XOR E_K(Nonce || Counter_i)\` — параллельный, но критически боится **повтора Nonce**!
+
+## 3. Уязвимости потоковых шифров (RC4 / ChaCha20)
+- **RC4:** ошибки в KSA (\`% 255\` вместо \`% 256\`) или PRGA (\`S[i]+S[i]\` вместо \`S[i]+S[j]\`) искажают гамму.
+- **Повтор Nonce / слабый PRNG:** \`random.seed(int(time.time()))\` (Mersenne Twister) предсказуем; перебор секунд эпохи восстанавливает nonce. Для криптографии используйте только CSPRNG (\`secrets\` / \`os.urandom\`).`
   }
 ];

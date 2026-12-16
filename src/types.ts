@@ -1,37 +1,93 @@
 export type DeviceType = 'router' | 'switch' | 'pc';
 
+export type LabKind = 'cisco' | 'net_calc' | 'packet_lab' | 'linux_lab' | 'crypto_lab';
+
+export type ProjectCode =
+  | 'CbS1'
+  | 'CbS2'
+  | 'CbS3'
+  | 'CbS4'
+  | 'CbS5'
+  | 'CbS6'
+  | 'CbS7'
+  | 'CbS8';
+
+export interface MissionMeta {
+  id: string;
+  project: ProjectCode;
+  labKind: LabKind;
+  chapterId?: number;
+  subLabId?: string;
+  title: string;
+  subtitle: string;
+  handbookTopic: string;
+  difficulty: 'base' | 'mid' | 'hard';
+}
+
 export interface Port {
   id: string;
   name: string;
   state: 'up' | 'down';
   vlan?: number;
   mode?: 'access' | 'trunk';
+  encapsulation?: 'dot1q';
   nativeVlan?: number;
+  allowedVlans?: string;
+  nonegotiate?: boolean;
+  channelGroup?: number;
+  channelMode?: 'on' | 'active' | 'passive';
   ip?: string;
+  mask?: string;
   speed?: string;
   duplex?: 'auto' | 'full' | 'half';
   mac?: string;
   aclIn?: string;
   aclOut?: string;
   nat?: 'inside' | 'outside';
+  ospfMd5Key?: { id: number; key: string };
+  hsrp?: { group: number; vip: string; priority: number; preempt: boolean };
+  igmpGroup?: string;
 }
 
 export interface Device {
   id: string;
   type: DeviceType;
   name: string;
+  hostname?: string;
+  domainName?: string;
   ports: Record<string, Port>;
   position: { x: number; y: number };
   model?: string;
   ip?: string;
   mac?: string;
   stpMode?: string;
-  routes?: Array<{network: string, mask: string, nextHop: string}>;
+  routes?: Array<{ network: string; mask: string; nextHop: string }>;
   ospfNetworks?: string[];
+  ospfAreaAuth?: Record<number, 'md5'>;
   acls?: string[];
   natPools?: string[];
   vlans?: number[];
-};
+  vlanNames?: Record<number, string>;
+  flashFormatted?: boolean;
+  users?: Array<{ username: string; privilege?: number; secret: string }>;
+  rsaKeyBits?: number;
+  vty?: { loginLocal?: boolean; transportInput?: string };
+  dnsServer?: boolean;
+  dnsHosts?: Record<string, string>;
+  nameServer?: string;
+  ntpMaster?: number;
+  ntpServer?: string;
+  dhcpExcluded?: string[];
+  dhcpPools?: Array<{
+    name: string;
+    network?: string;
+    mask?: string;
+    defaultRouter?: string;
+    dnsServer?: string;
+    excludedBeforeCreate?: boolean;
+  }>;
+  sshAttempted?: boolean;
+}
 
 export interface Cable {
   id: string;
@@ -48,7 +104,16 @@ export interface TerminalLine {
   text: string;
 }
 
-export type CLIMode = 'exec' | 'priv' | 'config' | 'config-vlan' | 'config-if' | 'config-router';
+export type CLIMode =
+  | 'exec'
+  | 'priv'
+  | 'config'
+  | 'config-vlan'
+  | 'config-if'
+  | 'config-if-range'
+  | 'config-router'
+  | 'config-dhcp'
+  | 'config-line';
 
 export interface ActivePing {
   fromId: string;
@@ -59,10 +124,13 @@ export interface ActivePing {
 }
 
 export interface GameState {
-  theme: "dark" | "light";
+  theme: 'dark' | 'light';
   toggleTheme: () => void;
   soundEnabled: boolean;
   toggleSound: () => void;
+  activeLab: LabKind;
+  activeMissionId: string;
+  completedMissions: string[];
   currentChapter: number;
   maxChapterUnlocked: number;
   uptime: number;
@@ -78,6 +146,7 @@ export interface GameState {
   activePing: ActivePing | null;
   cliMode: CLIMode;
   cliContext: string | null;
+  cliRangePorts: string[];
 
   selectDevice: (id: string | null) => void;
   setInspectedDeviceId: (id: string | null) => void;
@@ -88,5 +157,8 @@ export interface GameState {
   checkWinCondition: () => void;
   advanceChapter: () => void;
   loadChapter: (chapter: number) => void;
+  selectMission: (missionId: string) => void;
+  markMissionComplete: (missionId: string) => void;
+  resetProgress: () => void;
   resetUptime: () => void;
 }

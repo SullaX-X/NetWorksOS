@@ -19,9 +19,7 @@ const CustomTooltip = ({
       {...tooltipProps}
       className="bg-white dark:bg-[#1e293b] shadow-[0_0_40px_rgba(79,70,229,0.4)] rounded-2xl p-6 w-[380px] max-w-[90vw] text-slate-800 dark:text-slate-200 font-sans relative"
     >
-      <div className="mb-6">
-        {step.content}
-      </div>
+      <div className="mb-6">{step.content}</div>
       <div className="flex items-center justify-between">
         <div className="text-[10px] uppercase tracking-widest font-bold text-slate-500">
           Шаг {index + 1} / {size}
@@ -30,7 +28,7 @@ const CustomTooltip = ({
           {index > 0 && (
             <button
               {...backProps}
-              className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:text-white transition-colors"
+              className="px-4 py-2 text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               Назад
             </button>
@@ -57,26 +55,22 @@ const CustomTooltip = ({
 
 export default function OnboardingTour() {
   const [run, setRun] = useState(false);
-  const { theme } = useGameStore();
+  const { theme, activeLab } = useGameStore();
   const isDark = theme === 'dark';
 
   useEffect(() => {
-    // Check if the user has already seen the tour
-    const hasSeenTour = localStorage.getItem('network-os-tour-v6');
-    if (!hasSeenTour) {
-      setTimeout(() => {
-        setRun(true);
-      }, 500);
+    const hasSeenTour = localStorage.getItem('cybersec-odyssey-tour-v2');
+    if (!hasSeenTour && activeLab === 'cisco') {
+      const t = setTimeout(() => setRun(true), 500);
+      return () => clearTimeout(t);
     }
-  }, []);
+  }, [activeLab]);
 
   const handleJoyrideCallback = (data: any) => {
     const { status } = data;
-    const finishedStatuses: string[] = [STATUS.FINISHED, STATUS.SKIPPED];
-
-    if (finishedStatuses.includes(status)) {
+    if ([STATUS.FINISHED, STATUS.SKIPPED].includes(status)) {
       setRun(false);
-      localStorage.setItem('network-os-tour-v6', 'true');
+      localStorage.setItem('cybersec-odyssey-tour-v2', 'true');
     }
   };
 
@@ -86,55 +80,46 @@ export default function OnboardingTour() {
       placement: 'center',
       content: (
         <div className="text-left">
-          <h2 className="text-2xl font-bold mb-3 text-slate-900 dark:text-white flex items-center gap-2">🚀 NetworkOS</h2>
+          <h2 className="text-xl font-bold mb-2 text-slate-900 dark:text-white">🚀 CyberSec Odyssey (CbS1–CbS8)</h2>
           <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            Добро пожаловать в симулятор сетевого инженера! Здесь вам предстоит настраивать коммутаторы, маршрутизаторы и восстанавливать работу сети.
-            Давайте проведем краткую экскурсию по интерфейсу.
+            Добро пожаловать в интерактивный тренажер по программе кибербезопасности Школы 21! Здесь собраны симулятор Cisco IOS, калькуляторы сетей, Wireshark-форензика, Linux Hardening и криптолаборатории.
           </p>
         </div>
       ),
-      
     },
     {
-      target: '#tour-task',
+      target: '#tour-course-progress',
       content: (
         <div className="text-left">
-          <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Ваша задача</h3>
-          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Здесь отображается текущее задание (тикет), которое нужно выполнить для прохождения уровня.</p>
+          <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Выбор треков CbS1–CbS8</h3>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            Нажмите сюда, чтобы переключаться между всеми проектами (Сети, Linux, Криптография) и отслеживать реальный прогресс.
+          </p>
         </div>
       ),
-      
-    },
-    {
-      target: '#tour-uptime',
-      content: (
-        <div className="text-left">
-          <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Аптайм сети</h3>
-          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Показывает доступность серверов. Если вы отключите важный порт или сеть упадет, аптайм начнет снижаться! Держите его ближе к 100%.</p>
-        </div>
-      ),
-      
     },
     {
       target: '#tour-handbook',
       content: (
         <div className="text-left">
           <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Справочник инженера</h3>
-          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Забыли команду? Кликните сюда, чтобы открыть базу знаний. В ней есть все необходимые шпаргалки и команды для Cisco IOS.</p>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            Открывает конспект именно по текущей миссии — от команд Cisco IOS до Linux DAC и атак на шифры.
+          </p>
         </div>
       ),
-      
     },
     {
       target: '#tour-map-anchor',
       placement: 'right',
       content: (
         <div className="text-left">
-          <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Карта сети</h3>
-          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Визуальное представление вашей сети. Кликайте на устройства (например, коммутатор SW-CORE-01), чтобы подключиться к их консоли.</p>
+          <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Карта топологии</h3>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            Кликайте на устройства для подключения к консоли, а двойным кликом открывайте инспектор портов и таблицы маршрутизации.
+          </p>
         </div>
       ),
-      
     },
     {
       target: '#tour-terminal-anchor',
@@ -142,21 +127,12 @@ export default function OnboardingTour() {
       content: (
         <div className="text-left">
           <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">CLI Терминал</h3>
-          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Ваш главный рабочий инструмент. После выбора устройства на карте вводите команды здесь, прямо как в реальной консоли!</p>
+          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+            Поддерживает Tab, справку ?, стрелки истории, interface range, Port-Channel, OSPF MD5, HSRP, DHCP и SSH!
+          </p>
         </div>
       ),
-      
     },
-    {
-      target: '#tour-course-progress',
-      content: (
-        <div className="text-left">
-          <h3 className="font-bold mb-2 text-indigo-600 dark:text-indigo-400 text-lg">Уровни и навигация</h3>
-          <p className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">Кликните по названию приложения или иконке книги, чтобы открыть меню выбора уровней и глав курса.</p>
-        </div>
-      ),
-      
-    }
   ];
 
   return (
@@ -164,10 +140,17 @@ export default function OnboardingTour() {
       steps={steps}
       run={run}
       continuous
-      
       tooltipComponent={CustomTooltip}
       onEvent={handleJoyrideCallback}
-      styles={{ options: { arrowColor: isDark ? '#1e293b' : '#ffffff', overlayColor: isDark ? 'rgba(2, 6, 23, 0.85)' : 'rgba(255, 255, 255, 0.65)', zIndex: 1000 } } as any}
+      styles={
+        {
+          options: {
+            arrowColor: isDark ? '#1e293b' : '#ffffff',
+            overlayColor: isDark ? 'rgba(2, 6, 23, 0.85)' : 'rgba(255, 255, 255, 0.65)',
+            zIndex: 1000,
+          },
+        } as any
+      }
     />
   );
 }

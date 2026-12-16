@@ -1,13 +1,58 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useGameStore } from '../store/useGameStore';
-import { Volume2, VolumeX, Trash2, HelpCircle, ArrowUp, ArrowDown, Send } from 'lucide-react';
+import { Volume2, VolumeX, Trash2, HelpCircle, Send } from 'lucide-react';
 import { soundManager } from '../utils/audio';
 
 const highlightSyntax = (text: string) => {
   if (!text) return null;
-  const keywords = ['interface', 'int', 'vlan', 'switchport', 'access', 'show', 'sh', 'ip', 'route', 'ping', 'do'];
-  const actions = ['enable', 'en', 'configure', 'conf', 'shutdown', 'shut', 'no', 'exit', 'help', 'clear', 'cls', 'wr'];
-  const args = ['terminal', 't', 'fa0/1', 'fa0/2', 'fa0/3', 'fa0/4', '10', '20', 'trunk', 'mode', 'brief', 'br'];
+  const keywords = [
+    'interface',
+    'int',
+    'range',
+    'vlan',
+    'switchport',
+    'access',
+    'show',
+    'sh',
+    'ip',
+    'route',
+    'ping',
+    'do',
+    'standby',
+    'channel-group',
+    'router',
+    'ospf',
+    'network',
+    'area',
+    'ntp',
+    'dns',
+    'dhcp',
+    'crypto',
+    'line',
+    'vty',
+  ];
+  const actions = [
+    'enable',
+    'en',
+    'configure',
+    'conf',
+    'shutdown',
+    'shut',
+    'no',
+    'exit',
+    'end',
+    'help',
+    'clear',
+    'cls',
+    'wr',
+    'permit',
+    'deny',
+    'preempt',
+    'nonegotiate',
+    'authentication',
+    'message-digest',
+  ];
+  const args = ['terminal', 't', 'trunk', 'mode', 'brief', 'br', 'dot1q', 'native', 'encapsulation', 'ssh', 'local', 'overload'];
 
   return text.split(/(\s+)/).map((word, index) => {
     if (!word.trim()) return <span key={index}>{word}</span>;
@@ -16,24 +61,44 @@ const highlightSyntax = (text: string) => {
     if (keywords.includes(lower)) colorClass = 'text-cyan-700 dark:text-cyan-400 font-semibold';
     else if (actions.includes(lower)) colorClass = 'text-fuchsia-700 dark:text-fuchsia-400 font-semibold';
     else if (args.includes(lower) || !isNaN(Number(lower))) colorClass = 'text-amber-700 dark:text-amber-300 font-semibold';
-    return <span key={index} className={colorClass}>{word}</span>;
+    return (
+      <span key={index} className={colorClass}>
+        {word}
+      </span>
+    );
   });
 };
 
 const getQuickShortcuts = (mode: string) => {
   switch (mode) {
     case 'exec':
-      return ['enable', 'ping', 'help', 'clear'];
+      return ['enable', 'format flash:', 'vlan database', 'ping', 'help', 'clear'];
     case 'priv':
-      return ['conf t', 'sh ip int br', 'sh vlan', 'sh run', 'sh mac-address-table', 'wr', 'exit'];
+      return ['conf t', 'sh ip int br', 'sh vlan', 'sh int trunk', 'sh etherchannel summary', 'sh ip route', 'sh ip ospf neighbor', 'sh standby', 'sh run', 'wr'];
     case 'config':
-      return ['interface fa0/1', 'interface fa0/2', 'vlan 10', 'vlan 20', 'do sh ip int br', 'do sh run', 'exit'];
+      return ['interface f0/0', 'interface fa1/15', 'interface range fa1/14 - 15', 'interface port-channel 1', 'vlan 10', 'router ospf 1', 'do sh ip int br', 'end'];
     case 'config-vlan':
-      return ['name VLAN10', 'exit'];
+      return ['vlan 10 name DETECTIVES', 'vlan 20 name INTERNS', 'vlan 999 name BLACK_HOLE', 'exit'];
     case 'config-if':
-      return ['no shut', 'shut', 'switchport mode access', 'switchport access vlan 10', 'switchport mode trunk', 'do sh run', 'exit'];
+    case 'config-if-range':
+      return [
+        'no shut',
+        'switchport mode access',
+        'switchport access vlan 10',
+        'switchport trunk encapsulation dot1q',
+        'switchport mode trunk',
+        'switchport trunk native vlan 999',
+        'switchport nonegotiate',
+        'channel-group 1 mode on',
+        'exit',
+        'end',
+      ];
     case 'config-router':
-      return ['network 10.0.0.0 0.0.0.255 area 0', 'exit'];
+      return ['network 10.0.12.0 0.0.0.3 area 0', 'area 0 authentication message-digest', 'exit'];
+    case 'config-dhcp':
+      return ['network 10.10.30.0 255.255.255.0', 'default-router 10.10.30.1', 'exit'];
+    case 'config-line':
+      return ['login local', 'transport input ssh', 'exit'];
     default:
       return ['enable', 'help'];
   }
@@ -49,7 +114,7 @@ export default function Terminal() {
     appendTerminal,
     commandHistory,
     soundEnabled,
-    toggleSound
+    toggleSound,
   } = useGameStore();
 
   const [input, setInput] = useState('');
@@ -61,35 +126,102 @@ export default function Terminal() {
     endOfHistoryRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [terminalHistory]);
 
-  const dev = devices.find(d => d.id === selectedDevice);
+  const dev = devices.find((d) => d.id === selectedDevice);
+  const devDisplay = dev ? dev.hostname || dev.name : 'NetworkOS';
   let prompt = 'NetworkOS>';
   if (dev) {
-    prompt = `${dev.name}>`;
-    if (cliMode === 'priv') prompt = `${dev.name}#`;
-    else if (cliMode === 'config') prompt = `${dev.name}(config)#`;
-    else if (cliMode === 'config-vlan') prompt = `${dev.name}(config-vlan)#`;
-    else if (cliMode === 'config-if') prompt = `${dev.name}(config-if)#`;
-    else if (cliMode === 'config-router') prompt = `${dev.name}(config-router)#`;
+    prompt = `${devDisplay}>`;
+    if (cliMode === 'priv') prompt = `${devDisplay}#`;
+    else if (cliMode === 'config') prompt = `${devDisplay}(config)#`;
+    else if (cliMode === 'config-vlan') prompt = `${devDisplay}(config-vlan)#`;
+    else if (cliMode === 'config-if') prompt = `${devDisplay}(config-if)#`;
+    else if (cliMode === 'config-if-range') prompt = `${devDisplay}(config-if-range)#`;
+    else if (cliMode === 'config-router') prompt = `${devDisplay}(config-router)#`;
+    else if (cliMode === 'config-dhcp') prompt = `${devDisplay}(dhcp-config)#`;
+    else if (cliMode === 'config-line') prompt = `${devDisplay}(config-line)#`;
   }
+
+  const cmdsByMode: Record<string, string[]> = {
+    exec: ['enable', 'format flash:', 'vlan database', 'ping <ip>', 'clear', 'help'],
+    priv: [
+      'configure terminal',
+      'show vlan',
+      'show interfaces trunk',
+      'show etherchannel summary',
+      'show running-config',
+      'show ip interface brief',
+      'show ip route',
+      'show ip ospf neighbor',
+      'show standby',
+      'show ntp status',
+      'show ip dhcp binding',
+      'show mac address-table',
+      'ping <target>',
+      'write memory',
+      'exit',
+    ],
+    config: [
+      'interface <port>',
+      'interface range fa1/14 - 15',
+      'interface port-channel 1',
+      'vlan <id>',
+      'hostname <name>',
+      'ip domain-name <domain>',
+      'username <user> privilege 15 secret <pass>',
+      'crypto key generate rsa 1024',
+      'line vty 0 4',
+      'ip dns server',
+      'ip host <name> <ip>',
+      'ip name-server <ip>',
+      'ntp master 1',
+      'ntp server <ip>',
+      'ip dhcp excluded-address <ip>',
+      'ip dhcp pool <name>',
+      'spanning-tree mode pvst',
+      'ip route <net> <mask> <hop>',
+      'router ospf 1',
+      'access-list 10 permit <ip>',
+      'ip nat inside source list 1 interface g0/0 overload',
+      'do <show cmd>',
+      'end',
+    ],
+    'config-vlan': ['vlan <id> name <NAME>', 'name <vlan_name>', 'exit', 'end'],
+    'config-if': [
+      'ip address <ip> <mask>',
+      'no shutdown',
+      'shutdown',
+      'switchport mode access',
+      'switchport access vlan <id>',
+      'switchport trunk encapsulation dot1q',
+      'switchport mode trunk',
+      'switchport trunk native vlan <id>',
+      'switchport nonegotiate',
+      'channel-group 1 mode on',
+      'ip ospf message-digest-key 1 md5 <pass>',
+      'standby 1 ip <vip>',
+      'standby 1 priority <110>',
+      'standby 1 preempt',
+      'ip nat inside',
+      'ip nat outside',
+      'ip access-group 10 out',
+      'do <show cmd>',
+      'exit',
+      'end',
+    ],
+    'config-if-range': ['channel-group 1 mode on', 'switchport mode access', 'no shutdown', 'exit', 'end'],
+    'config-router': ['network <net> <wildcard> area 0', 'area 0 authentication message-digest', 'exit', 'end'],
+    'config-dhcp': ['network <net> <mask>', 'default-router <ip>', 'dns-server <ip>', 'exit', 'end'],
+    'config-line': ['login local', 'transport input ssh', 'exit', 'end'],
+  };
 
   const triggerContextualHelp = () => {
     if (!selectedDevice) {
       appendTerminal('error', '% Сначала выберите устройство на карте.');
       return;
     }
-
-    const cmdsByMode: Record<string, string[]> = {
-      'exec': ['enable', 'ping <ip>', 'clear', 'help'],
-      'priv': ['configure terminal', 'show vlan', 'show interfaces', 'show interfaces trunk', 'show running-config', 'show ip interface brief', 'show mac address-table', 'show ip route', 'ping <target>', 'write memory', 'exit', 'clear'],
-      'config': ['interface <port>', 'vlan <id>', 'spanning-tree mode pvst', 'ip route <net> <mask> <hop>', 'router ospf <id>', 'access-list', 'do <show cmd>', 'exit'],
-      'config-vlan': ['name <vlan_name>', 'exit'],
-      'config-if': ['switchport mode access', 'switchport mode trunk', 'switchport access vlan <id>', 'switchport trunk allowed vlan <id>', 'switchport trunk native vlan <id>', 'no shutdown', 'shutdown', 'do <show cmd>', 'exit'],
-      'config-router': ['network <net> <wildcard> area <id>', 'exit']
-    };
-
     const available = cmdsByMode[cliMode] || [];
     appendTerminal('input', `${prompt} ?`);
-    appendTerminal('output', `Доступные команды в текущем режиме:\n  ` + available.join('\n  '));
+    appendTerminal('output', `Доступные команды в режиме ${cliMode}:\n  ` + available.join('\n  '));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -125,18 +257,9 @@ export default function Terminal() {
       e.preventDefault();
       if (!selectedDevice || !input) return;
 
-      const cmdsByMode: Record<string, string[]> = {
-        'exec': ['enable', 'ping', 'clear', 'help'],
-        'priv': ['configure terminal', 'show vlan', 'show interfaces', 'show interfaces trunk', 'show running-config', 'show ip interface brief', 'show mac address-table', 'show ip route', 'ping', 'write memory', 'exit', 'clear'],
-        'config': ['interface fastEthernet 0/1', 'interface fastEthernet 0/2', 'interface fastEthernet 0/3', 'interface fastEthernet 0/4', 'interface fastEthernet 0/24', 'interface gigabitEthernet 0/0', 'interface gigabitEthernet 0/1', 'vlan 10', 'vlan 20', 'spanning-tree mode pvst', 'ip route', 'router ospf', 'do show run', 'do show ip int br', 'exit'],
-        'config-vlan': ['name', 'exit'],
-        'config-if': ['switchport mode access', 'switchport mode trunk', 'switchport access vlan 10', 'switchport access vlan 20', 'switchport trunk native vlan', 'no shutdown', 'shutdown', 'do show run', 'exit'],
-        'config-router': ['network', 'exit']
-      };
-
-      const available = cmdsByMode[cliMode] || [];
+      const available = (cmdsByMode[cliMode] || []).map((c) => c.replace(/\s*<[^>]+>/g, ''));
       const current = input.toLowerCase();
-      const matches = available.filter(c => c.startsWith(current));
+      const matches = available.filter((c) => c.startsWith(current));
 
       if (matches.length > 0) {
         let prefix = matches[0];
@@ -171,23 +294,23 @@ export default function Terminal() {
   const quickShortcuts = getQuickShortcuts(cliMode);
 
   return (
-    <div 
+    <div
       id="tour-terminal"
       className="relative w-full h-full bg-slate-50 dark:bg-[#020617] flex flex-col font-mono text-sm shadow-inner cursor-text select-text"
       onClick={() => inputRef.current?.focus()}
     >
       <div id="tour-terminal-anchor" className="absolute top-[30%] left-1/2 w-1 h-1 pointer-events-none" />
-      
+
       {/* Terminal Title Bar */}
       <div className="h-10 bg-white dark:bg-[#0f172a] px-4 flex items-center justify-between shrink-0 border-b border-slate-200 dark:border-slate-800 select-none">
         <div className="flex items-center gap-2">
           <div className="flex gap-1.5">
-            <div className="w-3 h-3 rounded-full bg-rose-500/80 border border-rose-500"></div>
-            <div className="w-3 h-3 rounded-full bg-amber-500/80 border border-amber-500"></div>
-            <div className="w-3 h-3 rounded-full bg-emerald-500/80 border border-emerald-500"></div>
+            <div className="w-3 h-3 rounded-full bg-rose-500/80 border border-rose-500" />
+            <div className="w-3 h-3 rounded-full bg-amber-500/80 border border-amber-500" />
+            <div className="w-3 h-3 rounded-full bg-emerald-500/80 border border-emerald-500" />
           </div>
           <span className="text-slate-500 dark:text-slate-400 font-semibold tracking-wider text-[11px] ml-2">
-            Cisco IOS Console {dev ? `— ${dev.name}` : ''}
+            Cisco IOS Console {dev ? `— ${devDisplay}` : ''}
           </span>
         </div>
 
@@ -197,7 +320,7 @@ export default function Terminal() {
               e.stopPropagation();
               toggleSound();
             }}
-            title={soundEnabled ? 'Звук включен (кликните чтобы отключить)' : 'Звук выключен'}
+            title={soundEnabled ? 'Звук включен' : 'Звук выключен'}
             className="p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
           >
             {soundEnabled ? <Volume2 className="w-4 h-4 text-indigo-500" /> : <VolumeX className="w-4 h-4" />}
@@ -221,14 +344,12 @@ export default function Terminal() {
                 Connected
               </span>
             ) : (
-              <span className="text-slate-500 font-bold text-[10px] uppercase tracking-widest">
-                Offline
-              </span>
+              <span className="text-slate-500 font-bold text-[10px] uppercase tracking-widest">Offline</span>
             )}
           </div>
         </div>
       </div>
-      
+
       {/* Terminal History */}
       <div className="flex-1 overflow-y-auto custom-scrollbar p-5 text-slate-700 dark:text-slate-300 space-y-1.5 leading-relaxed tracking-wide font-mono text-xs">
         {terminalHistory.map((line) => {
@@ -260,9 +381,7 @@ export default function Terminal() {
 
       {/* Quick Cisco Snippets Drawer */}
       <div className="px-4 py-2 bg-slate-100/70 dark:bg-slate-900/60 border-t border-slate-200 dark:border-slate-800/80 flex items-center gap-2 overflow-x-auto custom-scrollbar select-none">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0 flex items-center gap-1">
-          Чипы:
-        </span>
+        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider shrink-0">Чипы:</span>
         <div className="flex items-center gap-1.5">
           {quickShortcuts.map((shortcut) => (
             <button
@@ -292,12 +411,14 @@ export default function Terminal() {
       {/* Command Input Bar */}
       <div className="min-h-[3.2rem] px-5 py-2 flex items-center bg-white dark:bg-[#020617] border-t border-slate-200 dark:border-slate-800/60 shrink-0">
         <div className="flex items-center gap-2 w-full">
-          <span className={dev ? "text-indigo-600 dark:text-indigo-400 font-bold whitespace-nowrap text-xs" : "text-slate-500 font-bold whitespace-nowrap text-xs"}>
+          <span className={dev ? 'text-indigo-600 dark:text-indigo-400 font-bold whitespace-nowrap text-xs' : 'text-slate-500 font-bold whitespace-nowrap text-xs'}>
             {prompt}
           </span>
           <div className="relative flex-1 h-6 flex items-center font-mono">
             <div className="absolute inset-0 pointer-events-none whitespace-pre flex items-center text-xs">
-              {input ? highlightSyntax(input) : (
+              {input ? (
+                highlightSyntax(input)
+              ) : (
                 <span className="text-slate-400 italic text-[11px]">
                   {dev ? 'Введите команду Cisco IOS (или нажмите Tab / ?)...' : 'Сначала выберите устройство на карте топологии...'}
                 </span>

@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useGameStore } from '../store/useGameStore';
 import { Router, Server, Monitor, X, Terminal, Radio, Network, CheckCircle2, AlertCircle, ArrowRight, Activity } from 'lucide-react';
 import { Device } from '../types';
+import { getEffectiveRoutes } from '../engine/ciscoEngine';
 
 interface DeviceInspectorProps {
   device: Device;
@@ -9,15 +10,16 @@ interface DeviceInspectorProps {
 }
 
 export default function DeviceInspector({ device, onClose }: DeviceInspectorProps) {
-  const { selectedDevice, selectDevice, devices, triggerPing, processCommand, cliMode } = useGameStore();
+  const { selectedDevice, selectDevice, devices, triggerPing, processCommand, currentChapter } = useGameStore();
   const [activeTab, setActiveTab] = useState<'interfaces' | 'tables' | 'ping'>('interfaces');
   const [pingTarget, setPingTarget] = useState<string>('');
   const [pingStatus, setPingStatus] = useState<'idle' | 'running' | 'success' | 'failed'>('idle');
 
   const isConsoleConnected = selectedDevice === device.id;
-  const otherDevices = devices.filter(d => d.id !== device.id);
+  const otherDevices = devices.filter((d) => d.id !== device.id);
 
   const Icon = device.type === 'router' ? Router : device.type === 'switch' ? Server : Monitor;
+  const displayName = device.hostname || device.name;
 
   const handleConnectConsole = () => {
     selectDevice(device.id);
@@ -27,11 +29,20 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
     if (!isConsoleConnected) {
       selectDevice(device.id);
     }
-    // Enter config-if mode
-    if (cliMode === 'exec') {
+    // Read live state after selectDevice to avoid stale closure
+    let mode = useGameStore.getState().cliMode;
+    if (mode === 'exec') {
       processCommand('enable');
+      mode = useGameStore.getState().cliMode;
     }
-    processCommand('configure terminal');
+    if (mode === 'priv') {
+      processCommand('configure terminal');
+      mode = useGameStore.getState().cliMode;
+    }
+    if (mode !== 'config') {
+      processCommand('end');
+      processCommand('configure terminal');
+    }
     processCommand(`interface ${portId}`);
   };
 
@@ -41,8 +52,10 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
     const success = triggerPing(device.id, target);
     setTimeout(() => {
       setPingStatus(success ? 'success' : 'failed');
-    }, 600);
+    }, 450);
   };
+
+  const dynamicRoutes = device.type === 'router' ? getEffectiveRoutes(device, devices, currentChapter) : [];
 
   return (
     <div className="absolute top-4 right-4 z-20 w-96 max-h-[85vh] flex flex-col bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden transition-all animate-in fade-in slide-in-from-right-4 duration-200">
@@ -54,7 +67,7 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-slate-900 dark:text-white text-base tracking-tight font-mono">{device.name}</h3>
+              <h3 className="font-bold text-slate-900 dark:text-white text-base tracking-tight font-mono">{displayName}</h3>
               {isConsoleConnected ? (
                 <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-wider bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 rounded-full flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -84,7 +97,9 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
       <div className="px-4 py-2.5 bg-slate-100/50 dark:bg-slate-900/30 border-b border-slate-200/70 dark:border-slate-800/70 flex items-center justify-between text-xs">
         <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
           <Activity className="w-3.5 h-3.5 text-slate-400" />
-          <span>IP: <strong className="text-slate-700 dark:text-slate-300 font-semibold">{device.ip || 'Не назначен'}</strong></span>
+          <span>
+            IP: <strong className="text-slate-700 dark:text-slate-300 font-semibold">{device.ip || 'Не назначен'}</strong>
+          </span>
         </div>
         {!isConsoleConnected ? (
           <button
@@ -166,25 +181,63 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
                   </div>
 
                   <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                    <div>
-                      Режим: <span className="font-semibold text-slate-700 dark:text-slate-300 capitalize">{port.mode || 'access'}</span>
-                    </div>
-                    <div>
-                      {isTrunk ? (
-                        <span>Native: <span className="font-semibold text-amber-600 dark:text-amber-400">VLAN {port.nativeVlan || 1}</span></span>
-                      ) : (
-                        <span>VLAN: <span className={`font-semibold ${vlanId === 10 ? 'text-blue-600 dark:text-blue-400' : vlanId === 20 ? 'text-purple-600 dark:text-purple-400' : 'text-slate-700 dark:text-slate-300'}`}>VLAN {vlanId}</span></span>
-                      )}
-                    </div>
+                    {device.type === 'switch' ? (
+                      <>
+                        <div>
+                          Режим: <span className="font-semibold text-slate-700 dark:text-slate-300 capitalize">{port.mode || 'access'}</span>
+                        </div>
+                        <div>
+                          {isTrunk ? (
+                            <span>
+                              Native: <span className="font-semibold text-amber-600 dark:text-amber-400">VLAN {port.nativeVlan || 1}</span>
+                            </span>
+                          ) : (
+                            <span>
+                              VLAN:{' '}
+                              <span
+                                className={`font-semibold ${
+                                  vlanId === 10
+                                    ? 'text-blue-600 dark:text-blue-400'
+                                    : vlanId === 20
+                                    ? 'text-purple-600 dark:text-purple-400'
+                                    : 'text-slate-700 dark:text-slate-300'
+                                }`}
+                              >
+                                VLAN {vlanId}
+                              </span>
+                            </span>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="col-span-2 font-mono">
+                          IP: <span className="font-semibold text-slate-700 dark:text-slate-200">{port.ip || 'unassigned'}</span>
+                          {port.mask ? ` (${port.mask})` : ''}
+                        </div>
+                      </>
+                    )}
+                    {port.channelGroup && (
+                      <div>
+                        EtherChannel: <span className="font-semibold text-indigo-600 dark:text-indigo-400">Po{port.channelGroup}</span>
+                      </div>
+                    )}
+                    {port.hsrp?.vip && (
+                      <div>
+                        HSRP VIP: <span className="font-semibold text-emerald-600 dark:text-emerald-400">{port.hsrp.vip}</span>
+                      </div>
+                    )}
+                    {port.ospfMd5Key && (
+                      <div>
+                        OSPF MD5: <span className="font-semibold text-amber-600 dark:text-amber-400">Key #{port.ospfMd5Key.id}</span>
+                      </div>
+                    )}
                     <div>
                       Скорость: <span className="font-semibold text-slate-700 dark:text-slate-300">{port.speed || '100 Mbps'}</span>
                     </div>
-                    <div>
-                      Дуплекс: <span className="font-semibold text-slate-700 dark:text-slate-300">{port.duplex || 'full'}</span>
-                    </div>
                   </div>
 
-                  {device.type === 'switch' && (
+                  {device.type !== 'pc' && (
                     <div className="pt-1 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-end">
                       <button
                         onClick={() => handleConfigureInterface(portId)}
@@ -216,7 +269,7 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
                     <span className="text-right">ПОРТ</span>
                   </div>
                   {Object.entries(device.ports).map(([pId, p]) => {
-                    if (p.state !== 'up') return null;
+                    if (p.state !== 'up' || pId.startsWith('po')) return null;
                     const v = p.vlan || 1;
                     const mac = p.mac || `001e.bd44.${pId.replace('/', '')}`;
                     return (
@@ -236,24 +289,27 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
               <div>
                 <span className="font-bold text-slate-700 dark:text-slate-300 block mb-2">IP Routing Table (RIB)</span>
                 <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
-                  <div className="text-[10px] text-slate-400 leading-tight">
-                    C - Connected, S - Static, O - OSPF
-                  </div>
+                  <div className="text-[10px] text-slate-400 leading-tight">C - Connected, L - Local, S - Static, O - OSPF</div>
                   <div className="space-y-1 text-slate-700 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800 pt-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">C 10.0.0.0/24</span>
-                      <span className="text-slate-400">GigabitEthernet0/0</span>
-                    </div>
-                    {device.routes && device.routes.map((r, i) => (
-                      <div key={i} className="flex items-center justify-between text-indigo-600 dark:text-indigo-400">
-                        <span>S {r.network}/24</span>
-                        <span>via {r.nextHop}</span>
-                      </div>
-                    ))}
-                    {device.ospfNetworks && (
-                      <div className="text-amber-600 dark:text-amber-400 text-[10px]">
-                        OSPF Area 0: {device.ospfNetworks.length} сетей анонсировано
-                      </div>
+                    {dynamicRoutes.length === 0 ? (
+                      <div className="text-slate-500 italic">Нет активных маршрутов (поднимите интерфейсы)</div>
+                    ) : (
+                      dynamicRoutes.map((r, i) => (
+                        <div key={i} className="flex items-center justify-between gap-2">
+                          <span
+                            className={`font-bold ${
+                              r.code === 'C' || r.code === 'L'
+                                ? 'text-emerald-600 dark:text-emerald-400'
+                                : r.code === 'O'
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-indigo-600 dark:text-indigo-400'
+                            }`}
+                          >
+                            {r.code} {r.prefix}
+                          </span>
+                          <span className="text-slate-400 truncate text-[10px]">{r.iface || r.via}</span>
+                        </div>
+                      ))
                     )}
                   </div>
                 </div>
@@ -289,17 +345,15 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
         {activeTab === 'ping' && (
           <div className="space-y-4">
             <div>
-              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">
-                Проверить связь (ICMP Echo)
-              </label>
+              <label className="block text-slate-700 dark:text-slate-300 font-semibold mb-1.5">Проверить связь (ICMP Echo)</label>
               <p className="text-[11px] text-slate-500 mb-2">
-                Отправляет эхо-запросы с устройства <strong>{device.name}</strong> и отображает анимацию пакетов в топологии.
+                Отправляет эхо-запросы с устройства <strong>{displayName}</strong> по реальным правилам L2/L3 (VLAN, Trunk, Маршруты, ACL).
               </p>
 
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="IP или имя устройства"
+                  placeholder="IP, имя или my.site"
                   value={pingTarget}
                   onChange={(e) => setPingTarget(e.target.value)}
                   className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs outline-none focus:border-indigo-500 dark:focus:border-indigo-400"
@@ -324,12 +378,12 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
                   <button
                     key={d.id}
                     onClick={() => {
-                      setPingTarget(d.ip || d.name);
-                      handleRunPing(d.ip || d.name);
+                      setPingTarget(d.name);
+                      handleRunPing(d.name);
                     }}
                     className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 hover:bg-indigo-50 dark:bg-slate-900/60 dark:hover:bg-indigo-950/40 hover:border-indigo-300 dark:hover:border-indigo-700/60 transition-all text-left flex flex-col"
                   >
-                    <span className="font-mono font-bold text-slate-800 dark:text-white truncate">{d.name}</span>
+                    <span className="font-mono font-bold text-slate-800 dark:text-white truncate">{d.hostname || d.name}</span>
                     <span className="text-[10px] text-slate-500 truncate">{d.ip || d.type}</span>
                   </button>
                 ))}
@@ -337,20 +391,22 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
             </div>
 
             {pingStatus !== 'idle' && (
-              <div className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-semibold ${
-                pingStatus === 'running'
-                  ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 text-amber-800 dark:text-amber-300'
-                  : pingStatus === 'success'
-                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 text-emerald-800 dark:text-emerald-300'
-                  : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 text-rose-800 dark:text-rose-300'
-              }`}>
+              <div
+                className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-semibold ${
+                  pingStatus === 'running'
+                    ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 text-amber-800 dark:text-amber-300'
+                    : pingStatus === 'success'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 text-rose-800 dark:text-rose-300'
+                }`}
+              >
                 {pingStatus === 'running' && <Radio className="w-4 h-4 animate-spin" />}
                 {pingStatus === 'success' && <CheckCircle2 className="w-4 h-4 text-emerald-600" />}
                 {pingStatus === 'failed' && <AlertCircle className="w-4 h-4 text-rose-600" />}
                 <div>
                   {pingStatus === 'running' && 'Передача ICMP пакетов...'}
-                  {pingStatus === 'success' && 'Успешно: 5/5 эхо-ответов получено (0% потерь)'}
-                  {pingStatus === 'failed' && 'Таймаут: 0/5 пакетов (Узел недостижим или заблокирован)'}
+                  {pingStatus === 'success' && 'Успешно: 5/5 эхо-ответов получено'}
+                  {pingStatus === 'failed' && 'Пакет не дошел (см. причину в консоли)'}
                 </div>
               </div>
             )}
