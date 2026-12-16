@@ -3,14 +3,14 @@ export type DeviceType = 'router' | 'switch' | 'pc';
 export type LabKind = 'cisco' | 'net_calc' | 'packet_lab' | 'linux_lab' | 'crypto_lab';
 
 export type ProjectCode =
-  | 'CbS1'
-  | 'CbS2'
-  | 'CbS3'
-  | 'CbS4'
-  | 'CbS5'
-  | 'CbS6'
-  | 'CbS7'
-  | 'CbS8';
+  | 'NET-1'
+  | 'NET-2'
+  | 'NET-3'
+  | 'NET-4'
+  | 'SYS-1'
+  | 'SYS-2'
+  | 'CRY-1'
+  | 'CRY-2';
 
 export interface MissionMeta {
   id: string;

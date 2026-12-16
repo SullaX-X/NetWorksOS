@@ -434,7 +434,7 @@ export function executeShowCommand(cmd: string, dev: Device, allDevices: Device[
     return [
       {
         type: 'output',
-        text: 'IP address       Client-ID/Hardware address     Lease expiration        Type\n10.10.30.2       0050.7966.6801                 Infinite                Automatic (DORA)',
+        text: 'IP address       Client-ID/Hardware address     Lease expiration        Type\n172.16.30.2      0050.7966.6801                 Infinite                Automatic (DORA)',
       },
     ];
   }
@@ -491,16 +491,16 @@ export function evaluatePing(
 
   const clean = targetNameOrIp.trim().toLowerCase();
 
-  // Special CbS2 DNS test: `ping my.site`
-  if (clean === 'my.site') {
-    const dnsSrv = devices.find((d) => d.dnsServer && d.dnsHosts?.['my.site']);
+  // Special DNS test: `ping corp.lab`
+  if (clean === 'corp.lab') {
+    const dnsSrv = devices.find((d) => d.dnsServer && d.dnsHosts?.['corp.lab']);
     if (!dnsSrv) {
-      return { connected: false, reason: 'DNS не разрешил имя my.site (включите ip dns server и ip host my.site)' };
+      return { connected: false, reason: 'DNS не разрешил имя corp.lab (включите ip dns server и ip host corp.lab)' };
     }
     if (!fromDev.nameServer && fromDev.id !== dnsSrv.id) {
       return { connected: false, reason: 'Клиент не знает DNS-сервер (настройте ip name-server)' };
     }
-    return { connected: true, reason: `Resolved my.site -> ${dnsSrv.dnsHosts?.['my.site']}`, resolvedTargetName: 'my.site' };
+    return { connected: true, reason: `Resolved corp.lab -> ${dnsSrv.dnsHosts?.['corp.lab']}`, resolvedTargetName: 'corp.lab' };
   }
 
   const toDev = devices.find(
@@ -621,8 +621,8 @@ export function evaluatePing(
       r2?.ports['f0/1']?.state === 'up' &&
       r3?.ports['f0/0']?.state === 'up';
     const routes =
-      Boolean(r1?.routes?.some((r) => r.network === '10.10.20.0')) &&
-      Boolean(r3?.routes?.some((r) => r.network === '10.10.10.0'));
+      Boolean(r1?.routes?.some((r) => r.network === '172.16.20.0')) &&
+      Boolean(r3?.routes?.some((r) => r.network === '172.16.10.0'));
     return {
       connected: up && routes,
       reason: !up ? 'Не все интерфейсы в цепочке R1-R2-R3 подняты' : !routes ? 'Не настроены статические маршруты R1 <-> R3' : 'Маршрут R1-R2-R3 работает',
@@ -875,8 +875,8 @@ export function evaluateChapterWin(chapter: number, devices: Device[], cables: C
       r2?.ports['f0/0']?.state === 'up' &&
       r2?.ports['f0/1']?.state === 'up' &&
       r3?.ports['f0/0']?.state === 'up' &&
-      r1?.routes?.some((r) => r.network === '10.10.20.0') &&
-      r3?.routes?.some((r) => r.network === '10.10.10.0')
+      r1?.routes?.some((r) => r.network === '172.16.20.0') &&
+      r3?.routes?.some((r) => r.network === '172.16.10.0')
     ) {
       return {
         won: true,
@@ -886,19 +886,19 @@ export function evaluateChapterWin(chapter: number, devices: Device[], cables: C
   } else if (chapter === 13) {
     const r1 = devices.find((d) => d.id === 'r1');
     const r2 = devices.find((d) => d.id === 'r2');
-    const poolOk = r1?.dhcpPools?.some((p) => p.network === '10.10.30.0' && Boolean(p.defaultRouter) && p.excludedBeforeCreate);
+    const poolOk = r1?.dhcpPools?.some((p) => p.network === '172.16.30.0' && Boolean(p.defaultRouter) && p.excludedBeforeCreate);
     const servicesOk =
       Boolean(r1?.ntpMaster) &&
       Boolean(r1?.ports['lo0']?.ip) &&
       r1?.dnsServer === true &&
-      Boolean(r1?.dnsHosts?.['my.site']) &&
+      Boolean(r1?.dnsHosts?.['corp.lab']) &&
       Boolean(poolOk) &&
       Boolean(r2?.ntpServer) &&
       Boolean(r2?.nameServer);
     if (servicesOk) {
       return {
         won: true,
-        successMessages: [{ type: 'success', text: 'УСПЕХ: NTP, DNS (my.site на Loopback0) и DHCP DORA настроены корректно!' }],
+        successMessages: [{ type: 'success', text: 'УСПЕХ: NTP, DNS (corp.lab на Loopback0) и DHCP DORA настроены корректно!' }],
       };
     }
   } else if (chapter === 14) {
@@ -1171,7 +1171,7 @@ export function executeCiscoCommand(rawCommand: string, state: EngineState): Eng
         if (!hasExcluded) {
           outputs.push({
             type: 'system',
-            text: '⚠ Подсказка CbS2: обычно `ip dhcp excluded-address` задают ДО `ip dhcp pool`, чтобы роутер не выдал свой IP!',
+            text: '⚠ Подсказка: `ip dhcp excluded-address` нужно задавать ДО `ip dhcp pool`, чтобы роутер не выдал свой IP!',
           });
         }
         dev.dhcpPools.push({ name, excludedBeforeCreate: hasExcluded });

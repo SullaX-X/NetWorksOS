@@ -78,7 +78,7 @@ const getQuickShortcuts = (mode: string) => {
     case 'config':
       return ['interface f0/0', 'interface fa1/15', 'interface range fa1/14 - 15', 'interface port-channel 1', 'vlan 10', 'router ospf 1', 'do sh ip int br', 'end'];
     case 'config-vlan':
-      return ['vlan 10 name DETECTIVES', 'vlan 20 name INTERNS', 'vlan 999 name BLACK_HOLE', 'exit'];
+      return ['vlan 10 name FINANCE', 'vlan 20 name GUESTS', 'vlan 999 name BLACK_HOLE', 'exit'];
     case 'config-if':
     case 'config-if-range':
       return [
@@ -96,7 +96,7 @@ const getQuickShortcuts = (mode: string) => {
     case 'config-router':
       return ['network 10.0.12.0 0.0.0.3 area 0', 'area 0 authentication message-digest', 'exit'];
     case 'config-dhcp':
-      return ['network 10.10.30.0 255.255.255.0', 'default-router 10.10.30.1', 'exit'];
+      return ['network 172.16.30.0 255.255.255.0', 'default-router 172.16.30.1', 'exit'];
     case 'config-line':
       return ['login local', 'transport input ssh', 'exit'];
     default:

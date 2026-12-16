@@ -4,35 +4,32 @@ import { Shield, Terminal, Mail, CheckCircle2, AlertCircle, Lock } from 'lucide-
 import { soundManager } from '../../utils/audio';
 
 const SUB_TABS = [
-  { id: 'cbs5-recon-dac', label: '1. Bash Recon & DAC / sudoers' },
-  { id: 'cbs5-monitoring', label: '2. Logwatch + Cron + Postfix' },
-  { id: 'cbs5-hardening', label: '3. SSH + iptables / ip6tables' },
+  { id: 'sys1-recon-dac', label: '1. Bash Recon & DAC / sudoers' },
+  { id: 'sys1-monitoring', label: '2. Logwatch + Cron + Postfix' },
+  { id: 'sys1-hardening', label: '3. SSH + iptables / ip6tables' },
 ];
 
 export default function LinuxHardeningLab() {
   const { activeMissionId, selectMission, markMissionComplete, completedMissions } = useGameStore();
-  const currentTab = SUB_TABS.some((t) => t.id === activeMissionId) ? activeMissionId : 'cbs5-recon-dac';
+  const currentTab = SUB_TABS.some((t) => t.id === activeMissionId) ? activeMissionId : 'sys1-recon-dac';
 
-  // --- Tab 1: Recon & DAC ---
   const [chmodMode, setChmodMode] = useState<'770' | '750' | '2750' | '777'>('770');
   const [sudoMethod, setSudoMethod] = useState<'overwrite' | 'dropin'>('dropin');
   const [tarValid, setTarValid] = useState(false);
   const [shellLog, setShellLog] = useState<string[]>([
-    'root@kali-s21:~# # Выполните сбор информации (Task 1) и проверьте права DAC (Task 2)',
+    'root@srv-lab:~# # Выполните инвентаризацию системы и проверьте права DAC',
   ]);
   const [dacFeedback, setDacFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // --- Tab 2: Monitoring ---
-  const [cronLine, setCronLine] = useState('0 0 * * * /usr/sbin/logwatch --detail High --range yesterday --mailto student@yandex.ru');
+  const [cronLine, setCronLine] = useState('0 0 * * * /usr/sbin/logwatch --detail High --range yesterday --mailto ops@example.local');
   const [cronTrailingNl, setCronTrailingNl] = useState(false);
   const [relayHost, setRelayHost] = useState('');
   const [saslAuth, setSaslAuth] = useState(false);
   const [tlsLevel, setTlsLevel] = useState<'none' | 'encrypt'>('none');
   const [monFeedback, setMonFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // --- Tab 3: Hardening ---
   const [sshIncludeFix, setSshIncludeFix] = useState(false);
-  const [sshPubkey, setSshPubkey] = useState('ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC+H7rTqD/zQJ8aT... (пример публичного ключа) ...student@ubuntu');
+  const [sshPubkey, setSshPubkey] = useState('ssh-ed25519 AAAA... (замените заглушку на реальный ключ) ...ops@server');
   const [allowLoopback, setAllowLoopback] = useState(false);
   const [dropExt80, setDropExt80] = useState(true);
   const [dropIpv6, setDropIpv6] = useState(false);
@@ -40,22 +37,22 @@ export default function LinuxHardeningLab() {
   const [hardFeedback, setHardFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const runShellSnippet = (cmd: string, out: string) => {
-    setShellLog((prev) => [...prev, `root@kali-s21:~# ${cmd}`, out]);
-    if (cmd.includes('OS_RESULT.tar')) setTarValid(true);
+    setShellLog((prev) => [...prev, `root@srv-lab:~# ${cmd}`, out]);
+    if (cmd.includes('audit_bundle.tar.gz')) setTarValid(true);
   };
 
   const verifyDac = () => {
     if ((chmodMode === '750' || chmodMode === '2750') && sudoMethod === 'dropin' && tarValid) {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs5-recon-dac');
+      markMissionComplete('sys1-recon-dac');
       setDacFeedback({
         ok: true,
-        msg: 'Отлично! В отличие от 770 (rwxrwx---, позволяющего удалять чужие файлы), 750/2750 дает группе только чтение+вход (r-x), drop-in /etc/sudoers.d защищает от затирания, а OS_RESULT.tar собран корректно.',
+        msg: 'Отлично! В отличие от 770 (rwxrwx---, позволяющего удалять чужие файлы), 750/2750 дает группе только чтение+вход (r-x), drop-in /etc/sudoers.d/ops_admins защищает от затирания, а архив собран корректно.',
       });
     } else {
       soundManager.playErrorBeep();
       const hints: string[] = [];
-      if (!tarValid) hints.push('сначала соберите архив OS_RESULT.tar кнопкой в мини-терминале');
+      if (!tarValid) hints.push('сначала соберите архив audit_bundle.tar.gz кнопкой в мини-терминале');
       if (chmodMode !== '750' && chmodMode !== '2750') hints.push('выберите безопасный режим 750 или 2750 для группы (без права удаления чужих файлов)');
       if (sudoMethod !== 'dropin') hints.push('никогда не перезаписывайте /etc/sudoers через >');
       setDacFeedback({ ok: false, msg: `Доработайте: ${hints.join('; ')}.` });
@@ -65,12 +62,12 @@ export default function LinuxHardeningLab() {
   const verifyMonitoring = () => {
     const hasSchedule = cronLine.trim().startsWith('0 0 * * *');
     const hasOutputMail = cronLine.includes('--output mail');
-    const realEmail = !cronLine.includes('student@yandex.ru') && cronLine.includes('@');
+    const realEmail = !cronLine.includes('ops@example.local') && cronLine.includes('@');
     const postfixOk = Boolean(relayHost.trim()) && saslAuth && tlsLevel === 'encrypt';
 
     if (hasSchedule && hasOutputMail && realEmail && cronTrailingNl && postfixOk) {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs5-monitoring');
+      markMissionComplete('sys1-monitoring');
       setMonFeedback({
         ok: true,
         msg: 'Конфигурация рабочая! Письмо в 00:00 пройдет через TLS/SASL relayhost, --output mail передаст отчет, а завершающий \\n не даст cron проигнорировать задачу.',
@@ -79,8 +76,8 @@ export default function LinuxHardeningLab() {
       soundManager.playErrorBeep();
       const errs: string[] = [];
       if (!hasSchedule) errs.push('расписание должно быть 0 0 * * * (00:00)');
-      if (!hasOutputMail) errs.push('добавьте --output mail в cron.txt');
-      if (!realEmail) errs.push('замените заглушку student@yandex.ru на реальный email');
+      if (!hasOutputMail) errs.push('добавьте --output mail в crontab');
+      if (!realEmail) errs.push('замените заглушку ops@example.local на реальный email');
       if (!cronTrailingNl) errs.push('включите финальный перенос строки \\n (требование Vixie cron)');
       if (!postfixOk) errs.push('настройте relayhost + SASL + smtp_tls_security_level=encrypt');
       setMonFeedback({ ok: false, msg: `Найдены проблемы: ${errs.join('; ')}.` });
@@ -90,7 +87,7 @@ export default function LinuxHardeningLab() {
   const runSecurityProbes = () => {
     const keyValid =
       (sshPubkey.trim().startsWith('ssh-ed25519 ') || sshPubkey.trim().startsWith('ssh-rsa ')) &&
-      !sshPubkey.includes('пример') &&
+      !sshPubkey.includes('замените') &&
       !sshPubkey.includes('...') &&
       sshPubkey.trim().length > 40;
 
@@ -125,7 +122,7 @@ export default function LinuxHardeningLab() {
     setProbes(results);
     if (results.every((r) => r.pass)) {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs5-hardening');
+      markMissionComplete('sys1-hardening');
       setHardFeedback({ ok: true, msg: 'Все 5 проверок безопасности пройдены! Сервер защищен.' });
     } else {
       soundManager.playErrorBeep();
@@ -157,38 +154,37 @@ export default function LinuxHardeningLab() {
               );
             })}
           </div>
-          <span className="text-[11px] font-mono text-slate-500 px-2">Модуль CbS5 — Защита сервера Linux</span>
+          <span className="text-[11px] font-mono text-slate-500 px-2">Модуль SYS-1 — Защита сервера Linux</span>
         </div>
 
-        {/* === TAB 1: RECON & DAC === */}
-        {currentTab === 'cbs5-recon-dac' && (
+        {currentTab === 'sys1-recon-dac' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-slate-950 text-slate-200 border border-slate-800 rounded-2xl p-5 space-y-4 font-mono text-xs">
               <div className="flex items-center justify-between">
                 <span className="font-bold text-indigo-400 flex items-center gap-2">
                   <Terminal className="w-4 h-4" />
-                  Task 1: Сбор сведений и OS_RESULT.tar
+                  Сбор сведений о системе и архивация
                 </span>
-                {tarValid && <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px]">OS_RESULT.tar OK (не LFS!)</span>}
+                {tarValid && <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px]">audit_bundle.tar.gz OK</span>}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 <button
-                  onClick={() => runShellSnippet('uname -a && ss -tulpn', 'Linux kali-s21 6.1.0-kali9-amd64 | LISTEN 0.0.0.0:22 sshd, 0.0.0.0:80 apache2')}
+                  onClick={() => runShellSnippet('uname -a && ss -tulpn', 'Linux srv-lab 6.1.0-amd64 | LISTEN 0.0.0.0:22 sshd, 0.0.0.0:80 apache2')}
                   className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px]"
                 >
                   uname + ss -tulpn
                 </button>
                 <button
-                  onClick={() => runShellSnippet('apt-get install -y cowsay sl && dpkg -l > info', 'Installed cowsay, sl. Saved packages & processes to ./info')}
+                  onClick={() => runShellSnippet('apt-get install -y htop tree && dpkg -l > sysinfo.txt', 'Installed htop, tree. Saved packages & processes to ./sysinfo.txt')}
                   className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px]"
                 >
-                  cowsay + sl + info
+                  htop + tree + sysinfo
                 </button>
                 <button
-                  onClick={() => runShellSnippet('tar -czf OS_RESULT.tar info && git add -f OS_RESULT.tar', 'info -> OS_RESULT.tar (860 KB real archive, forced past *.tar in .gitignore)')}
+                  onClick={() => runShellSnippet('tar -czf audit_bundle.tar.gz sysinfo.txt', 'sysinfo.txt -> audit_bundle.tar.gz (реальный сжатый архив)')}
                   className="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white text-[11px]"
                 >
-                  tar -czf OS_RESULT.tar info
+                  tar -czf audit_bundle.tar.gz
                 </button>
               </div>
               <div className="h-44 overflow-y-auto bg-black/50 p-3 rounded-xl border border-slate-800 space-y-1">
@@ -203,17 +199,17 @@ export default function LinuxHardeningLab() {
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 text-xs shadow-sm">
               <h2 className="text-base font-bold flex items-center gap-2">
                 <Lock className="w-5 h-5 text-indigo-500" />
-                Task 2: Матрица прав DAC (/home/secret_boss) и sudoers
+                Матрица прав DAC (/home/analyst_lead) и sudoers
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-semibold mb-1">chmod для /home/secret_*</label>
+                  <label className="block font-semibold mb-1">chmod для /home/analyst_*</label>
                   <select
                     value={chmodMode}
                     onChange={(e) => setChmodMode(e.target.value as any)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                   >
-                    <option value="770">770 (rwxrwx---) — из старого скрипта</option>
+                    <option value="770">770 (rwxrwx---) — группа может удалять!</option>
                     <option value="750">750 (rwxr-x---) — группа читает (rx)</option>
                     <option value="2750">2750 (rwxr-s---) — setgid + rx</option>
                     <option value="777">777 (rwxrwxrwx) — открыто всем</option>
@@ -226,20 +222,20 @@ export default function LinuxHardeningLab() {
                     onChange={(e) => setSudoMethod(e.target.value as any)}
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                   >
-                    <option value="dropin">/etc/sudoers.d/default_users + visudo -cf</option>
+                    <option value="dropin">/etc/sudoers.d/ops_admins + visudo -cf</option>
                     <option value="overwrite">&gt; /etc/sudoers (удалит весь файл!)</option>
                   </select>
                 </div>
               </div>
 
               <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900/70 space-y-1.5 font-mono text-[11px]">
-                <div className="font-bold text-slate-600 dark:text-slate-300">Симуляция доступа к файлам secret_boss:</div>
-                <div>• secret_boss (Owner): Чтение / Запись / Удаление — ДА</div>
+                <div className="font-bold text-slate-600 dark:text-slate-300">Симуляция доступа к файлам analyst_lead:</div>
+                <div>• analyst_lead (Owner): Чтение / Запись / Удаление — ДА</div>
                 <div className={chmodMode === '770' || chmodMode === '777' ? 'text-rose-500 font-bold' : 'text-emerald-600 dark:text-emerald-400 font-bold'}>
-                  • secret_spy (Group secret_users): {chmodMode === '770' || chmodMode === '777' ? 'Чтение + МОЖЕТ УДАЛИТЬ чужой файл! (rwx)' : 'Только чтение и вход (r-x)'}
+                  • analyst_a (Group sec_analysts): {chmodMode === '770' || chmodMode === '777' ? 'Чтение + МОЖЕТ УДАЛИТЬ чужой файл! (rwx)' : 'Только чтение и вход (r-x)'}
                 </div>
                 <div className={chmodMode === '777' ? 'text-rose-500 font-bold' : 'text-emerald-600 dark:text-emerald-400'}>
-                  • user (Others): {chmodMode === '777' ? 'ПОЛНЫЙ ДОСТУП (уязвимость!)' : 'Нет доступа (---)'}
+                  • ops_user (Others): {chmodMode === '777' ? 'ПОЛНЫЙ ДОСТУП (уязвимость!)' : 'Нет доступа (---)'}
                 </div>
               </div>
 
@@ -262,16 +258,15 @@ export default function LinuxHardeningLab() {
           </div>
         )}
 
-        {/* === TAB 2: MONITORING === */}
-        {currentTab === 'cbs5-monitoring' && (
+        {currentTab === 'sys1-monitoring' && (
           <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm text-xs">
             <h2 className="text-base font-bold flex items-center gap-2">
               <Mail className="w-5 h-5 text-indigo-500" />
-              Task 3: Исправляем cron.txt и Postfix main.cf для реальной отправки отчета
+              Отладка crontab и Postfix main.cf для отправки отчетов logwatch
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-3">
-                <label className="block font-bold">Строка в cron.txt (00:00 ежедневно, макс. детализация)</label>
+                <label className="block font-bold">Строка в crontab (00:00 ежедневно, макс. детализация)</label>
                 <input
                   value={cronLine}
                   onChange={(e) => setCronLine(e.target.value)}
@@ -287,7 +282,7 @@ export default function LinuxHardeningLab() {
                 <input
                   value={relayHost}
                   onChange={(e) => setRelayHost(e.target.value)}
-                  placeholder="relayhost = [smtp.yandex.ru]:465 или [smtp.gmail.com]:587"
+                  placeholder="relayhost = [smtp.example.org]:587"
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                 />
                 <div className="flex flex-wrap gap-4">
@@ -324,12 +319,11 @@ export default function LinuxHardeningLab() {
           </div>
         )}
 
-        {/* === TAB 3: HARDENING === */}
-        {currentTab === 'cbs5-hardening' && (
+        {currentTab === 'sys1-hardening' && (
           <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm text-xs">
             <h2 className="text-base font-bold flex items-center gap-2">
               <Shield className="w-5 h-5 text-indigo-500" />
-              Task 4: Аудит sshd_config, authorized_keys и iptables / ip6tables
+              Аудит sshd_config, authorized_keys и iptables / ip6tables
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="space-y-3">

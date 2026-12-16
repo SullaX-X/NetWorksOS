@@ -4,36 +4,34 @@ import { Search, ShieldAlert, Code2, CheckCircle2, AlertCircle, Eye } from 'luci
 import { soundManager } from '../../utils/audio';
 
 const SUB_TABS = [
-  { id: 'cbs4-smb', label: '1. SMB 3.1.1 & Endianness' },
-  { id: 'cbs4-revshell', label: '2. Поиск Reverse Shell' },
-  { id: 'cbs4-scapy', label: '3. Конструктор Scapy' },
+  { id: 'net4-smb', label: '1. SMB 3.1.1 & Endianness' },
+  { id: 'net4-revshell', label: '2. Поиск Reverse Shell' },
+  { id: 'net4-scapy', label: '3. Конструктор Scapy' },
 ];
 
 const SMB_PACKETS = [
   {
     no: 1,
-    time: '0.0000',
-    src: '192.168.100.168',
-    dst: '10.160.67.244',
+    src: '10.20.30.45',
+    dst: '10.20.30.10',
     proto: 'SMB2',
     info: 'Negotiate Protocol Request',
     layers: [
-      'Ethernet II, Src: 52:55:00:d1:44:45, Dst: 52:54:00:07:03:2d',
-      'IPv4, Src: 192.168.100.168, Dst: 10.160.67.244 (Big-Endian)',
-      'TCP, Src Port: 51422, Dst Port: 445 (0x01bd Big-Endian)',
+      'Ethernet II, Src: 02:42:ac:14:1e:2d, Dst: 02:42:ac:14:1e:0a',
+      'IPv4, Src: 10.20.30.45, Dst: 10.20.30.10 (Big-Endian)',
+      'TCP, Src Port: 54110, Dst Port: 445 (0x01bd Big-Endian)',
       'SMB2 Negotiate Request — Dialects: 0x0202, 0x0210, 0x0300, 0x0311',
     ],
     hexHighlight: '02 02 10 02 00 03 11 03  (Little-Endian диалекты)',
   },
   {
     no: 2,
-    time: '0.0014',
-    src: '10.160.67.244',
-    dst: '192.168.100.168',
+    src: '10.20.30.10',
+    dst: '10.20.30.45',
     proto: 'SMB2',
     info: 'Negotiate Protocol Response (Dialect 0x0311)',
     layers: [
-      'Ethernet II, Src: 52:54:00:07:03:2d, Dst: 52:55:00:d1:44:45',
+      'Ethernet II, Src: 02:42:ac:14:1e:0a, Dst: 02:42:ac:14:1e:2d',
       'SMB2 Header (64 bytes, Little-Endian)',
       'Selected DialectRevision: 0x0311 (SMB 3.1.1) — в дампе байты: 11 03',
     ],
@@ -41,64 +39,60 @@ const SMB_PACKETS = [
   },
   {
     no: 4,
-    time: '0.0041',
-    src: '192.168.100.168',
-    dst: '10.160.67.244',
+    src: '10.20.30.45',
+    dst: '10.20.30.10',
     proto: 'SMB2',
-    info: 'Session Setup Request, NTLMSSP_AUTH, User: \\administrator',
+    info: 'Session Setup Request, NTLMSSP_AUTH, User: \\svc_backup',
     layers: [
-      'SMB2 Header: SessionId = 0x0000281CAC000069 (Little-Endian: 69 00 00 ac 1c 28 00 00)',
-      'NTLMSSP AUTHENTICATE: UserName = administrator',
+      'SMB2 Header: SessionId = 0x0000419F2C0000A4 (Little-Endian: a4 00 00 2c 9f 41 00 00)',
+      'NTLMSSP AUTHENTICATE: UserName = svc_backup',
     ],
-    hexHighlight: '69 00 00 ac 1c 28 00 00  | SessionId LE -> 0x0000281CAC000069',
+    hexHighlight: 'a4 00 00 2c 9f 41 00 00  | SessionId LE -> 0x0000419F2C0000A4',
   },
 ];
 
 const TRAFFIC_PACKETS = [
-  { no: 1, src: '192.168.1.10', dst: '8.8.8.8', proto: 'DNS', port: 53, info: 'Standard query A update.steelcat.local' },
-  { no: 2, src: '192.168.1.101', dst: '192.168.1.100', proto: 'TCP', port: 4444, info: '[SYN] Seq=0 -> Подозрительный исходящий порт 4444' },
-  { no: 3, src: '192.168.1.100', dst: '192.168.1.101', proto: 'TCP', port: 4444, info: '[SYN, ACK] Seq=0 Ack=1' },
-  { no: 4, src: '192.168.1.100', dst: '192.168.1.101', proto: 'TCP', port: 4444, info: '[PSH, ACK] Payload: id; uname -a; whoami' },
-  { no: 5, src: '192.168.1.101', dst: '192.168.1.100', proto: 'TCP', port: 4444, info: '[PSH, ACK] Payload: uid=1000(alexey) ...' },
-  { no: 6, src: '192.168.1.100', dst: '192.168.1.101', proto: 'TCP', port: 4444, info: '[PSH, ACK] Payload: ls -la /etc; cat /etc/passwd' },
+  { no: 1, src: '10.0.50.10', dst: '8.8.8.8', proto: 'DNS', port: 53, info: 'Standard query A api.corplab.local' },
+  { no: 2, src: '10.0.50.25', dst: '198.51.100.77', proto: 'TCP', port: 9001, info: '[SYN] Seq=0 -> Подозрительный исходящий порт 9001' },
+  { no: 3, src: '198.51.100.77', dst: '10.0.50.25', proto: 'TCP', port: 9001, info: '[SYN, ACK] Seq=0 Ack=1' },
+  { no: 4, src: '198.51.100.77', dst: '10.0.50.25', proto: 'TCP', port: 9001, info: '[PSH, ACK] Payload: id; uname -a; whoami' },
+  { no: 5, src: '10.0.50.25', dst: '198.51.100.77', proto: 'TCP', port: 9001, info: '[PSH, ACK] Payload: uid=1001(deploy) ...' },
+  { no: 6, src: '198.51.100.77', dst: '10.0.50.25', proto: 'TCP', port: 9001, info: '[PSH, ACK] Payload: ls -la /var/www; cat /etc/passwd' },
 ];
 
 export default function PacketForensicsLab() {
   const { activeMissionId, selectMission, markMissionComplete, completedMissions } = useGameStore();
-  const currentTab = SUB_TABS.some((t) => t.id === activeMissionId) ? activeMissionId : 'cbs4-smb';
+  const currentTab = SUB_TABS.some((t) => t.id === activeMissionId) ? activeMissionId : 'net4-smb';
 
-  // --- SMB state ---
   const [selectedSmbIdx, setSelectedSmbIdx] = useState(1);
   const [smbDialect, setSmbDialect] = useState('');
   const [smbSession, setSmbSession] = useState('');
   const [smbUser, setSmbUser] = useState('');
   const [smbFeedback, setSmbFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // --- RevShell state ---
   const [filterProto, setFilterProto] = useState<'ALL' | 'TCP' | 'DNS'>('ALL');
   const [showStream, setShowStream] = useState(false);
   const [victimIp, setVictimIp] = useState('');
   const [attackerIp, setAttackerIp] = useState('');
-  const [missingFix, setMissingFix] = useState('uname -a');
+  const [kernelCmd, setKernelCmd] = useState('name -a');
   const [revFeedback, setRevFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  // --- Scapy state ---
   const [dstIp, setDstIp] = useState('127.0.0.1');
-  const [dstPort, setDstPort] = useState('12345');
-  const [payloadText, setPayloadText] = useState("Dear Steel Cat! This is no attack, it's my humster Pinkie you should track");
+  const [dstPort, setDstPort] = useState('9999');
+  const [payloadText, setPayloadText] = useState('NetLab diagnostic probe: TCP L3/L4 payload check OK');
   const [scapyMode, setScapyMode] = useState<'send' | 'sendp'>('send');
   const [scapyFeedback, setScapyFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const checkSmb = () => {
     const dOk = smbDialect.toLowerCase().includes('3.1.1') || smbDialect.toLowerCase().includes('0x0311');
-    const sOk = smbSession.toLowerCase().replace(/^0x/, '') === '0000281cac000069' || smbSession.toLowerCase().includes('281cac000069');
-    const uOk = smbUser.trim().toLowerCase() === 'administrator';
+    const sOk = smbSession.toLowerCase().replace(/^0x/, '') === '0000419f2c0000a4' || smbSession.toLowerCase().includes('419f2c0000a4');
+    const uOk = smbUser.trim().toLowerCase() === 'svc_backup';
     if (dOk && sOk && uOk) {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs4-smb');
+      markMissionComplete('net4-smb');
       setSmbFeedback({
         ok: true,
-        msg: 'Точно! Диалект 0x0311 (SMB 3.1.1, байты 11 03 в Little-Endian), Session ID 0x0000281CAC000069, учетка administrator.',
+        msg: 'Точно! Диалект 0x0311 (SMB 3.1.1, байты 11 03 в Little-Endian), Session ID 0x0000419F2C0000A4, учетка svc_backup.',
       });
     } else {
       soundManager.playErrorBeep();
@@ -110,12 +104,12 @@ export default function PacketForensicsLab() {
   };
 
   const checkRevShell = () => {
-    if (victimIp.trim() === '192.168.1.101' && attackerIp.trim() === '192.168.1.100' && missingFix === 'uname -a') {
+    if (victimIp.trim() === '10.0.50.25' && attackerIp.trim() === '198.51.100.77' && kernelCmd === 'uname -a') {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs4-revshell');
+      markMissionComplete('net4-revshell');
       setRevFeedback({
         ok: true,
-        msg: 'Верно! Жертва (192.168.1.101) инициировала TCP-подключение на атакующего (192.168.1.100:4444). Команда — uname -a.',
+        msg: 'Верно! Жертва (10.0.50.25) инициировала исходящий TCP-сеанс на атакующего (198.51.100.77:9001).',
       });
     } else {
       soundManager.playErrorBeep();
@@ -127,19 +121,19 @@ export default function PacketForensicsLab() {
   };
 
   const checkScapy = () => {
-    const exactPayload = "Dear Steel Cat! This is no attack, it's my humster Pinkie you should track";
-    if (dstIp.trim() === '127.0.0.1' && dstPort.trim() === '12345' && payloadText === exactPayload && scapyMode === 'send') {
+    const exactPayload = 'NetLab diagnostic probe: TCP L3/L4 payload check OK';
+    if (dstIp.trim() === '127.0.0.1' && dstPort.trim() === '9999' && payloadText === exactPayload && scapyMode === 'send') {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs4-scapy');
+      markMissionComplete('net4-scapy');
       setScapyFeedback({
         ok: true,
-        msg: 'Пакет отправлен! send() работает на L3 (IP), корректно собирая IP(dst="127.0.0.1")/TCP(dport=12345)/Raw(...).',
+        msg: 'Пакет отправлен! send() работает на L3 (IP), корректно собирая IP(dst="127.0.0.1")/TCP(dport=9999)/Raw(...).',
       });
     } else {
       soundManager.playErrorBeep();
       setScapyFeedback({
         ok: false,
-        msg: 'Проверьте IP (127.0.0.1), порт (12345), точный текст сообщения Пинки и функцию L3-отправки send().',
+        msg: 'Проверьте IP (127.0.0.1), порт (9999), строку payload и функцию L3-отправки send().',
       });
     }
   };
@@ -170,16 +164,15 @@ export default function PacketForensicsLab() {
               );
             })}
           </div>
-          <span className="text-[11px] font-mono text-slate-500 px-2">Модуль CbS4 — Анализ трафика и Scapy</span>
+          <span className="text-[11px] font-mono text-slate-500 px-2">Модуль NET-4 — Анализ трафика и Scapy</span>
         </div>
 
-        {/* === TAB 1: SMB & ENDIANNESS === */}
-        {currentTab === 'cbs4-smb' && (
+        {currentTab === 'net4-smb' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
               <h2 className="text-base font-bold flex items-center gap-2">
                 <Search className="w-5 h-5 text-indigo-500" />
-                Инспектор дампа task1.pcap (Wireshark Simulator)
+                Инспектор дампа corp_smb_capture.pcap
               </h2>
               <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
                 <table className="w-full text-left text-xs font-mono">
@@ -226,7 +219,7 @@ export default function PacketForensicsLab() {
             </div>
 
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3 shadow-sm text-xs">
-              <h3 className="font-bold text-sm">Отчет криминалиста (CbS4 Task 1)</h3>
+              <h3 className="font-bold text-sm">Отчет криминалиста</h3>
               <div>
                 <label className="block font-semibold mb-1">Версия SMB-диалекта (hex или имя)</label>
                 <input
@@ -241,7 +234,7 @@ export default function PacketForensicsLab() {
                 <input
                   value={smbSession}
                   onChange={(e) => setSmbSession(e.target.value)}
-                  placeholder="0x0000281CAC000069"
+                  placeholder="0x0000419F2C0000A4"
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                 />
               </div>
@@ -273,14 +266,13 @@ export default function PacketForensicsLab() {
           </div>
         )}
 
-        {/* === TAB 2: REVERSE SHELL === */}
-        {currentTab === 'cbs4-revshell' && (
+        {currentTab === 'net4-revshell' && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold flex items-center gap-2">
                   <ShieldAlert className="w-5 h-5 text-rose-500" />
-                  Дамп some_troubled_traffic.pcapng
+                  Дамп incident_shell.pcapng
                 </h2>
                 <div className="flex gap-1.5 text-xs">
                   {(['ALL', 'TCP', 'DNS'] as const).map((f) => (
@@ -331,27 +323,27 @@ export default function PacketForensicsLab() {
 
               {showStream && (
                 <div className="p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs border border-slate-800 space-y-1">
-                  <div className="text-slate-400 text-[10px] uppercase">TCP Stream (192.168.1.101 ↔ 192.168.1.100:4444)</div>
+                  <div className="text-slate-400 text-[10px] uppercase">TCP Stream (10.0.50.25 ↔ 198.51.100.77:9001)</div>
                   <div>$ id</div>
-                  <div className="text-slate-300">uid=1000(alexey) gid=1000(alexey)</div>
+                  <div className="text-slate-300">uid=1001(deploy) gid=1001(deploy)</div>
                   <div>$ uname -a</div>
-                  <div className="text-slate-300">Linux steel-cat 6.1.0-kali9-amd64 #1 SMP x86_64 GNU/Linux</div>
+                  <div className="text-slate-300">Linux app-node-04 6.1.0-amd64 #1 SMP x86_64 GNU/Linux</div>
                   <div>$ whoami</div>
-                  <div className="text-slate-300">alexey</div>
-                  <div>$ ls -la /etc</div>
+                  <div className="text-slate-300">deploy</div>
+                  <div>$ ls -la /var/www</div>
                   <div>$ cat /etc/passwd</div>
                 </div>
               )}
             </div>
 
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3 shadow-sm text-xs">
-              <h3 className="font-bold text-sm">Ответы SOC-аналитика (CbS4 Task 2)</h3>
+              <h3 className="font-bold text-sm">Ответы SOC-аналитика</h3>
               <div>
                 <label className="block font-semibold mb-1">IP жертвы (откуда инициирован SYN)</label>
                 <input
                   value={victimIp}
                   onChange={(e) => setVictimIp(e.target.value)}
-                  placeholder="192.168.x.x"
+                  placeholder="10.0.x.x"
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                 />
               </div>
@@ -360,15 +352,15 @@ export default function PacketForensicsLab() {
                 <input
                   value={attackerIp}
                   onChange={(e) => setAttackerIp(e.target.value)}
-                  placeholder="192.168.x.x"
+                  placeholder="198.51.x.x"
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                 />
               </div>
               <div>
-                <label className="block font-semibold mb-1">Исправить опечатку из answers.txt (вместо name -a):</label>
+                <label className="block font-semibold mb-1">Какая команда возвращает версию ядра ОС?</label>
                 <select
-                  value={missingFix}
-                  onChange={(e) => setMissingFix(e.target.value)}
+                  value={kernelCmd}
+                  onChange={(e) => setKernelCmd(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono"
                 >
                   <option value="name -a">name -a</option>
@@ -395,13 +387,12 @@ export default function PacketForensicsLab() {
           </div>
         )}
 
-        {/* === TAB 3: SCAPY BUILDER === */}
-        {currentTab === 'cbs4-scapy' && (
+        {currentTab === 'net4-scapy' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-3 shadow-sm text-xs">
               <h2 className="text-base font-bold flex items-center gap-2">
                 <Code2 className="w-5 h-5 text-indigo-500" />
-                Конструктор Scapy-пакета (CbS4 Task 3)
+                Конструктор Scapy-пакета
               </h2>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -459,7 +450,7 @@ export default function PacketForensicsLab() {
             </div>
 
             <div className="bg-slate-950 text-slate-200 border border-slate-800 rounded-2xl p-5 font-mono text-xs space-y-4">
-              <div className="text-[10px] uppercase tracking-wider text-indigo-400 font-bold">Генерируемый Python-код (main.py)</div>
+              <div className="text-[10px] uppercase tracking-wider text-indigo-400 font-bold">Генерируемый Python-код (probe.py)</div>
               <pre className="text-emerald-400 whitespace-pre-wrap leading-relaxed">
 {`from scapy.all import IP, TCP, Raw, ${scapyMode}
 

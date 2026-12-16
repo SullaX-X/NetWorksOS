@@ -19,7 +19,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import Handbook from './Handbook';
-import { COURSE_TRACKS, MISSIONS, ROADMAP_18_PROJECTS, getMissionById } from '../data/curriculum';
+import { COURSE_TRACKS, MISSIONS, ROADMAP_MODULES, getMissionById } from '../data/curriculum';
 
 const TRACK_ICONS = [Network, ShieldCheck, Terminal, Lock];
 
@@ -84,7 +84,7 @@ export default function Header() {
               <div className="flex items-center gap-2 mt-0.5">
                 <BookOpen className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
                 <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono tracking-widest uppercase font-bold">
-                  Трек Школы 21 • {completedMissions.length}/{MISSIONS.length} пройдено
+                  Платформа практики • {completedMissions.length}/{MISSIONS.length} пройдено
                 </p>
               </div>
             </div>
@@ -149,9 +149,9 @@ export default function Header() {
                   <GraduationCap className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-white uppercase tracking-wider">Трек Кибербезопасности Школы 21</h2>
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white uppercase tracking-wider">Учебный трек по кибербезопасности</h2>
                   <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                    Выполнено {completedMissions.length} из {MISSIONS.length} интерактивных лабораторий (CbS1–CbS5, CbS7–CbS8)
+                    Выполнено {completedMissions.length} из {MISSIONS.length} интерактивных лабораторий (Сети, Linux, Криптография)
                   </p>
                 </div>
               </div>
@@ -174,7 +174,7 @@ export default function Header() {
                     }`}
                   >
                     <Map className="w-3.5 h-3.5" />
-                    План 18 проектов
+                    Дорожная карта
                   </button>
                   <button
                     onClick={() => setModalTab('handbook')}
@@ -277,7 +277,7 @@ export default function Header() {
             {modalTab === 'roadmap' && (
               <div className="p-6 overflow-y-auto custom-scrollbar flex-1 bg-slate-50 dark:bg-[#020617]/50 min-h-0">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {ROADMAP_18_PROJECTS.map((proj) => (
+                  {ROADMAP_MODULES.map((proj) => (
                     <div
                       key={proj.code}
                       className={`p-4 rounded-xl border ${

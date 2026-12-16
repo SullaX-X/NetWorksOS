@@ -126,7 +126,7 @@ const handleTutorial = (get: () => GameState, set: (partial: Partial<GameState>)
     } else if (step === 1 && action === 'cmd' && cmd === 'format flash:' && state.selectedDevice === 'sw1') {
       nextStep = 2;
       msg =
-        '🤖 Наставник-Сетевик: Отлично! Теперь зайди в `vlan database` и создай:\n`vlan 10 name DETECTIVES`\n`vlan 20 name INTERNS`\n`vlan 999 name BLACK_HOLE`';
+        '🤖 Наставник-Сетевик: Отлично! Теперь зайди в `vlan database` и создай:\n`vlan 10 name FINANCE`\n`vlan 20 name GUESTS`\n`vlan 999 name BLACK_HOLE`';
     } else if (step === 2 && action === 'vlan_created' && cmd === 'sw1') {
       const dev = state.devices.find((d) => d.id === 'sw1');
       if (dev?.vlans?.includes(10) && dev.vlans.includes(20) && dev.vlans.includes(999)) {
@@ -136,7 +136,7 @@ const handleTutorial = (get: () => GameState, set: (partial: Partial<GameState>)
       }
     } else if (step === 3 && action === 'port_vlan' && cmd === 'sw1_fa1/1_10') {
       nextStep = 4;
-      msg = '🤖 Наставник-Сетевик: Порт детективов готов! Теперь настрой `fa1/2` в VLAN 20.';
+      msg = '🤖 Наставник-Сетевик: Финансовый порт готов! Теперь настрой `fa1/2` в VLAN 20.';
     } else if (step === 4 && action === 'port_vlan' && cmd === 'sw1_fa1/2_20') {
       nextStep = 5;
       msg =

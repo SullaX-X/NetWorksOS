@@ -33,12 +33,12 @@ export default function App() {
     activeLab === 'cisco'
       ? 'Cisco IOS Engine v15.2 (L2/L3 Real Check)'
       : activeLab === 'net_calc'
-      ? 'IPv4 / VLSM / Multicast Lab (CbS1)'
+      ? 'IPv4 / VLSM / Multicast Lab (NET-1)'
       : activeLab === 'packet_lab'
-      ? 'Packet Forensics & Scapy Lab (CbS4)'
+      ? 'Packet Forensics & Scapy Lab (NET-4)'
       : activeLab === 'linux_lab'
-      ? 'Linux Hardening & Firewall Sandbox (CbS5)'
-      : 'Applied Cryptography Arena (CbS7–CbS8)';
+      ? 'Linux Hardening & Firewall Sandbox (SYS-1)'
+      : 'Applied Cryptography Arena (CRY-1–CRY-2)';
 
   return (
     <div className="flex flex-col h-screen w-full overflow-hidden bg-slate-50 dark:bg-[#020617] text-slate-900 dark:text-slate-100 font-sans">
@@ -70,7 +70,7 @@ export default function App() {
           <span className="hidden sm:inline">
             {activeLab === 'cisco'
               ? 'Двойной клик на узел: инспектор портов, RIB и ICMP Ping'
-              : 'Клик по названию приложения сверху: переключение между CbS1–CbS8'}
+              : 'Клик по названию приложения сверху: переключение между модулями'}
           </span>
         </div>
         <div className="flex items-center gap-3">

@@ -4,9 +4,9 @@ import { Binary, Network, Shuffle, CheckCircle2, AlertCircle, Radio } from 'luci
 import { soundManager } from '../../utils/audio';
 
 const SUB_TABS = [
-  { id: 'cbs1-binary', label: '1. Бинарный IPv4' },
-  { id: 'cbs1-vlsm', label: '2. Подсети VLSM' },
-  { id: 'cbs1-mcast-arp', label: '3. Multicast MAC & ARP' },
+  { id: 'net1-binary', label: '1. Бинарный IPv4' },
+  { id: 'net1-vlsm', label: '2. Подсети VLSM' },
+  { id: 'net1-mcast-arp', label: '3. Multicast MAC & ARP' },
 ];
 
 const toBin8 = (n: number) => n.toString(2).padStart(8, '0');
@@ -22,23 +22,23 @@ const ipToMulticastMac = (ip: string) => {
 
 export default function NetCalcLab() {
   const { activeMissionId, selectMission, markMissionComplete, completedMissions } = useGameStore();
-  const currentTab = SUB_TABS.some((t) => t.id === activeMissionId) ? activeMissionId : 'cbs1-binary';
+  const currentTab = SUB_TABS.some((t) => t.id === activeMissionId) ? activeMissionId : 'net1-binary';
 
   // --- Binary IPv4 state ---
-  const [targetIp, setTargetIp] = useState('178.101.89.7');
+  const [targetIp, setTargetIp] = useState('192.168.42.19');
   const [binInput1, setBinInput1] = useState('');
   const [binInput2, setBinInput2] = useState('');
-  const [interactiveOctet, setInteractiveOctet] = useState(178);
+  const [interactiveOctet, setInteractiveOctet] = useState(192);
   const [binFeedback, setBinFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
   // --- VLSM state ---
-  const [vlsmMode, setVlsmMode] = useState<'cbs1' | 'random'>('cbs1');
-  const [segHosts, setSegHosts] = useState<[number, number, number]>([3, 16, 32]);
+  const [vlsmMode, setVlsmMode] = useState<'preset' | 'random'>('preset');
+  const [segHosts, setSegHosts] = useState<[number, number, number]>([5, 24, 50]);
   const [maskAns, setMaskAns] = useState<[string, string, string]>(['', '', '']);
   const [vlsmFeedback, setVlsmFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
   // --- Multicast & ARP state ---
-  const [mcastIp, setMcastIp] = useState('224.1.1.1');
+  const [mcastIp, setMcastIp] = useState('239.10.20.30');
   const [mcastMacAns, setMcastMacAns] = useState('');
   const [arpReqMac, setArpReqMac] = useState('');
   const [arpStormAns, setArpStormAns] = useState('l2-loop');
@@ -59,21 +59,21 @@ export default function NetCalcLab() {
   const checkBinaryMission = () => {
     const expected1 = ipToBinary(targetIp);
     const clean1 = binInput1.trim().replace(/\s+/g, '');
-    if (targetIp === '178.101.89.7') {
-      const expected2 = ipToBinary('201.57.153.161');
+    if (targetIp === '192.168.42.19') {
+      const expected2 = ipToBinary('172.24.135.9');
       const clean2 = binInput2.trim().replace(/\s+/g, '');
       if (clean1 === expected1 && clean2 === expected2) {
         soundManager.playSuccessChime();
-        markMissionComplete('cbs1-binary');
-        setBinFeedback({ ok: true, msg: 'Верно! Оба адреса CbS1 переведены точно, ведущие нули в октетах (00000111) на месте.' });
+        markMissionComplete('net1-binary');
+        setBinFeedback({ ok: true, msg: 'Верно! Оба адреса переведены точно, ведущие нули в октетах (00001001) на месте.' });
       } else {
         soundManager.playErrorBeep();
-        setBinFeedback({ ok: false, msg: `Проверьте разряды (каждый октет = ровно 8 бит через точку). Подсказка для 178.101.89.7: ${expected1}` });
+        setBinFeedback({ ok: false, msg: `Проверьте разряды (каждый октет = ровно 8 бит через точку). Подсказка для 192.168.42.19: ${expected1}` });
       }
     } else {
       if (clean1 === expected1) {
         soundManager.playSuccessChime();
-        markMissionComplete('cbs1-binary');
+        markMissionComplete('net1-binary');
         setBinFeedback({ ok: true, msg: `Отлично! ${targetIp} = ${expected1}` });
       } else {
         soundManager.playErrorBeep();
@@ -108,10 +108,10 @@ export default function NetCalcLab() {
     const allOk = expected.every((exp, idx) => userNorm[idx] === exp);
     if (allOk) {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs1-vlsm');
+      markMissionComplete('net1-vlsm');
       setVlsmFeedback({
         ok: true,
-        msg: `Супер! Оптимальные маски: ${expected.join(', ')}. Помните: 2^n - 2 (сеть и broadcast вычитаются).`,
+        msg: `Супер! Оптимальные маски: ${expected.join(', ')}. Помните: 2^n - 2 (адрес сети и broadcast вычитаются).`,
       });
     } else {
       soundManager.playErrorBeep();
@@ -128,7 +128,7 @@ export default function NetCalcLab() {
     const normArp = arpReqMac.trim().toLowerCase();
     if (normMcast === expectedMac && normArp === 'ff:ff:ff:ff:ff:ff' && arpStormAns === 'l2-loop') {
       soundManager.playSuccessChime();
-      markMissionComplete('cbs1-mcast-arp');
+      markMissionComplete('net1-mcast-arp');
       setMcastFeedback({
         ok: true,
         msg: `Верно! ${mcastIp} → ${expectedMac} (23 младших бита), ARP Request → FF:FF:FF:FF:FF:FF, петля без STP вызывает Broadcast Storm.`,
@@ -145,7 +145,6 @@ export default function NetCalcLab() {
   return (
     <div className="flex-1 h-full overflow-y-auto bg-slate-50 dark:bg-[#020617] p-6 custom-scrollbar">
       <div className="max-w-5xl mx-auto space-y-6">
-        {/* Sub-navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
           <div className="flex flex-wrap gap-2">
             {SUB_TABS.map((tab) => {
@@ -167,11 +166,10 @@ export default function NetCalcLab() {
               );
             })}
           </div>
-          <span className="text-[11px] font-mono text-slate-500 px-2">Модуль CbS1 — Основы сетей Ч.1</span>
+          <span className="text-[11px] font-mono text-slate-500 px-2">Модуль NET-1 — Адресация и L2/L3</span>
         </div>
 
-        {/* === TAB 1: BINARY === */}
-        {currentTab === 'cbs1-binary' && (
+        {currentTab === 'net1-binary' && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
               <div className="flex items-center justify-between">
@@ -211,7 +209,7 @@ export default function NetCalcLab() {
 
             <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4 shadow-sm">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold">Практика CbS1: IPv4 → Binary</h2>
+                <h2 className="text-base font-bold">Практика: IPv4 → Binary</h2>
                 <button
                   onClick={generateRandomIp}
                   className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 text-xs font-semibold flex items-center gap-1.5 border border-slate-300 dark:border-slate-700"
@@ -230,9 +228,9 @@ export default function NetCalcLab() {
                     className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 font-mono text-xs"
                   />
                 </div>
-                {targetIp === '178.101.89.7' && (
+                {targetIp === '192.168.42.19' && (
                   <div>
-                    <label className="block font-semibold mb-1 font-mono">Адрес 2 (из ТЗ CbS1): 201.57.153.161</label>
+                    <label className="block font-semibold mb-1 font-mono">Адрес 2: 172.24.135.9</label>
                     <input
                       value={binInput2}
                       onChange={(e) => setBinInput2(e.target.value)}
@@ -264,8 +262,7 @@ export default function NetCalcLab() {
           </div>
         )}
 
-        {/* === TAB 2: VLSM === */}
-        {currentTab === 'cbs1-vlsm' && (
+        {currentTab === 'net1-vlsm' && (
           <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -280,16 +277,16 @@ export default function NetCalcLab() {
               <div className="flex gap-2">
                 <button
                   onClick={() => {
-                    setVlsmMode('cbs1');
-                    setSegHosts([3, 16, 32]);
+                    setVlsmMode('preset');
+                    setSegHosts([5, 24, 50]);
                     setMaskAns(['', '', '']);
                     setVlsmFeedback(null);
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
-                    vlsmMode === 'cbs1' ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-400 text-indigo-600 dark:text-indigo-300' : 'border-slate-300 dark:border-slate-700'
+                    vlsmMode === 'preset' ? 'bg-indigo-50 dark:bg-indigo-950/50 border-indigo-400 text-indigo-600 dark:text-indigo-300' : 'border-slate-300 dark:border-slate-700'
                   }`}
                 >
-                  Кейс CbS1 (3, 16, 32)
+                  Базовый кейс (5, 24, 50)
                 </button>
                 <button
                   onClick={generateRandomVlsm}
@@ -302,7 +299,7 @@ export default function NetCalcLab() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {['Технологический сегмент', 'Серверный сегмент', 'Пользовательский сегмент'].map((label, idx) => (
+              {['Сегмент IoT', 'Базы данных', 'Офисная сеть'].map((label, idx) => (
                 <div key={label} className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2">
                   <div className="text-xs font-bold text-slate-700 dark:text-slate-200">{label}</div>
                   <div className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{segHosts[idx]} машин</div>
@@ -320,10 +317,7 @@ export default function NetCalcLab() {
               ))}
             </div>
 
-            <button
-              onClick={checkVlsm}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md"
-            >
+            <button onClick={checkVlsm} className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md">
               Проверить расчет VLSM
             </button>
 
@@ -342,8 +336,7 @@ export default function NetCalcLab() {
           </div>
         )}
 
-        {/* === TAB 3: MULTICAST & ARP === */}
-        {currentTab === 'cbs1-mcast-arp' && (
+        {currentTab === 'net1-mcast-arp' && (
           <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-bold flex items-center gap-2">
@@ -391,7 +384,7 @@ export default function NetCalcLab() {
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 space-y-2">
-                <div className="font-bold">3. Долг понимания: Broadcast Storm</div>
+                <div className="font-bold">3. Broadcast Storm</div>
                 <p className="text-slate-500">Главная причина широковещательного шторма в L2-сети?</p>
                 <select
                   value={arpStormAns}
@@ -405,10 +398,7 @@ export default function NetCalcLab() {
               </div>
             </div>
 
-            <button
-              onClick={checkMcastArp}
-              className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md"
-            >
+            <button onClick={checkMcastArp} className="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md">
               Проверить задание
             </button>
 

@@ -353,7 +353,7 @@ export default function DeviceInspector({ device, onClose }: DeviceInspectorProp
               <div className="flex gap-2">
                 <input
                   type="text"
-                  placeholder="IP, имя или my.site"
+                  placeholder="IP, имя или corp.lab"
                   value={pingTarget}
                   onChange={(e) => setPingTarget(e.target.value)}
                   className="flex-1 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-xs outline-none focus:border-indigo-500 dark:focus:border-indigo-400"

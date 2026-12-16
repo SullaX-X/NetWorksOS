@@ -345,13 +345,13 @@ export const chapters: ChapterData[] = [
   },
   {
     id: 8,
-    ticket: 'INC-080: Иллюзия пространства (VLAN Hopping & Trunk)',
+    ticket: 'INC-080: Изоляция сегментов (VLAN Hopping & Trunk)',
     ticketGoal: 'Создать VLAN 10, 20, 999. Настроить access-порты и защищенный Trunk (dot1q, native 999, nonegotiate).',
     startMessage:
-      '🤖 Наставник-Сетевик: В нашем здании на одном этаже работают детективы и стажеры. Сейчас все они подключены к одному коммутатору. Если стажер запустит сниффер (Wireshark), он перехватит секретные данные детективов, потому что сеть "плоская".\n\nВопрос: Почему оставлять всех в одной "плоской" сети опасно, и в чем выгода VLAN вместо покупки отдельного коммутатора? (Напиши свой ответ или введи команду)',
+      '🤖 Наставник-Сетевик: В нашем здании на одном этаже работают финансисты и гости. Сейчас все они подключены к одному коммутатору. Если гость запустит сниффер (Wireshark), он перехватит финансовые данные, потому что сеть "плоская".\n\nВопрос: Почему оставлять всех в одной "плоской" сети опасно, и в чем выгода VLAN вместо покупки отдельного коммутатора? (Напиши свой ответ или введи команду)',
     actionPlan: [
       { step: 'На SW1: Отформатируйте флеш-память (специфика Cisco 3745).', cmd: 'format flash:' },
-      { step: 'На SW1: Создайте VLAN 10 (DETECTIVES), 20 (INTERNS) и 999 (BLACK_HOLE).', cmd: 'vlan database\nvlan 10 name DETECTIVES\nvlan 20 name INTERNS\nvlan 999 name BLACK_HOLE\nexit' },
+      { step: 'На SW1: Создайте VLAN 10 (FINANCE), 20 (GUESTS) и 999 (BLACK_HOLE).', cmd: 'vlan database\nvlan 10 name FINANCE\nvlan 20 name GUESTS\nvlan 999 name BLACK_HOLE\nexit' },
       { step: 'На SW1: Настройте access-порты fa1/1 (VLAN 10) и fa1/2 (VLAN 20).', cmd: 'conf t\nint fa1/1\nswitchport mode access\nswitchport access vlan 10\nno shut\nint fa1/2\nswitchport mode access\nswitchport access vlan 20\nno shut' },
       { step: 'На SW1: Защитите Trunk fa1/15 от VLAN Hopping (dot1q + native 999 + nonegotiate).', cmd: 'int fa1/15\nswitchport trunk encapsulation dot1q\nswitchport mode trunk\nswitchport trunk native vlan 999\nswitchport nonegotiate\nno shut' },
       { step: 'На SW2: Повторите те же настройки (VLAN 10/20/999, access fa1/1 и fa1/2, защищенный trunk fa1/15).', cmd: '' },
@@ -379,10 +379,10 @@ export const chapters: ChapterData[] = [
           'fa1/15': { id: 'fa1/15', name: 'FastEthernet1/15', state: 'down' },
         },
       },
-      { id: 'pc1', type: 'pc', name: 'PC1-DETECTIVE', ip: '192.168.10.11', position: { x: 50, y: 50 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
-      { id: 'pc2', type: 'pc', name: 'PC2-INTERN', ip: '192.168.20.11', position: { x: 50, y: 250 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
-      { id: 'pc3', type: 'pc', name: 'PC3-DETECTIVE', ip: '192.168.10.12', position: { x: 650, y: 50 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
-      { id: 'pc4', type: 'pc', name: 'PC4-INTERN', ip: '192.168.20.12', position: { x: 650, y: 250 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
+      { id: 'pc1', type: 'pc', name: 'PC1-FIN', ip: '192.168.10.11', position: { x: 50, y: 50 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
+      { id: 'pc2', type: 'pc', name: 'PC2-GUEST', ip: '192.168.20.11', position: { x: 50, y: 250 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
+      { id: 'pc3', type: 'pc', name: 'PC3-FIN', ip: '192.168.10.12', position: { x: 650, y: 50 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
+      { id: 'pc4', type: 'pc', name: 'PC4-GUEST', ip: '192.168.20.12', position: { x: 650, y: 250 }, ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } } },
     ],
     cables: [
       { id: 'c1', source: 'sw1', target: 'sw2', sourcePort: 'fa1/15', targetPort: 'fa1/15', state: 'down' },
@@ -394,7 +394,7 @@ export const chapters: ChapterData[] = [
   },
   {
     id: 9,
-    ticket: 'INC-090: Толстая труба (EtherChannel)',
+    ticket: 'INC-090: Агрегирование каналов (EtherChannel)',
     ticketGoal: 'Объединить fa1/14 и fa1/15 в channel-group 1 и настроить trunk на Port-channel 1 (SW1 и SW2).',
     startMessage:
       'Подключитесь к SW1 и SW2. Агрегируйте физические порты fa1/14 и fa1/15 в Port-Channel 1 (mode on) и настройте Trunk (dot1q) на виртуальном интерфейсе port-channel 1.',
@@ -432,22 +432,22 @@ export const chapters: ChapterData[] = [
   },
   {
     id: 10,
-    ticket: 'INC-100: Живая карта сети (OSPF & MD5)',
-    ticketGoal: 'Настроить IP (/30 + Loopback), запустить OSPF Area 0 и включить MD5-аутентификацию (ключ cisco123) на R1, R2, R3.',
+    ticket: 'INC-100: Динамическая карта сети (OSPF & MD5)',
+    ticketGoal: 'Настроить IP (/30 + Loopback), запустить OSPF Area 0 и включить MD5-аутентификацию (ключ LabOspfKey7) на R1, R2, R3.',
     startMessage:
-      'Постройте цепочку R1–R2–R3 с транзитными масками /30 (10.0.12.0/30 и 10.0.23.0/30), свободными подсетями Loopback0 на R1 (192.168.1.1) и R3 (192.168.3.1), и защитите Area 0 ключом MD5 "cisco123".',
+      'Постройте цепочку R1–R2–R3 с транзитными масками /30 (10.0.12.0/30 и 10.0.23.0/30), подсетями Loopback0 на R1 (192.168.10.1) и R3 (192.168.30.1), и защитите Area 0 ключом MD5 "LabOspfKey7".',
     actionPlan: [
       {
         step: 'На R1: Настройте f0/0 (/30), Loopback0, ключ MD5 и OSPF Area 0.',
-        cmd: 'enable\nconf t\nint f0/0\nip address 10.0.12.1 255.255.255.252\nip ospf message-digest-key 1 md5 cisco123\nno shut\nint lo0\nip address 192.168.1.1 255.255.255.0\nexit\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.1.0 0.0.0.255 area 0\narea 0 authentication message-digest',
+        cmd: 'enable\nconf t\nint f0/0\nip address 10.0.12.1 255.255.255.252\nip ospf message-digest-key 1 md5 LabOspfKey7\nno shut\nint lo0\nip address 192.168.10.1 255.255.255.0\nexit\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 192.168.10.0 0.0.0.255 area 0\narea 0 authentication message-digest',
       },
       {
         step: 'На R2: Настройте оба транзитных порта f0/0 (10.0.12.2) и f0/1 (10.0.23.1) с MD5 и OSPF.',
-        cmd: 'enable\nconf t\nint f0/0\nip address 10.0.12.2 255.255.255.252\nip ospf message-digest-key 1 md5 cisco123\nno shut\nint f0/1\nip address 10.0.23.1 255.255.255.252\nip ospf message-digest-key 1 md5 cisco123\nno shut\nexit\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 10.0.23.0 0.0.0.3 area 0\narea 0 authentication message-digest',
+        cmd: 'enable\nconf t\nint f0/0\nip address 10.0.12.2 255.255.255.252\nip ospf message-digest-key 1 md5 LabOspfKey7\nno shut\nint f0/1\nip address 10.0.23.1 255.255.255.252\nip ospf message-digest-key 1 md5 LabOspfKey7\nno shut\nexit\nrouter ospf 1\nnetwork 10.0.12.0 0.0.0.3 area 0\nnetwork 10.0.23.0 0.0.0.3 area 0\narea 0 authentication message-digest',
       },
       {
-        step: 'На R3: Настройте f0/0 (10.0.23.2), Loopback0 (192.168.3.1), ключ MD5 и OSPF Area 0.',
-        cmd: 'enable\nconf t\nint f0/0\nip address 10.0.23.2 255.255.255.252\nip ospf message-digest-key 1 md5 cisco123\nno shut\nint lo0\nip address 192.168.3.1 255.255.255.0\nexit\nrouter ospf 1\nnetwork 10.0.23.0 0.0.0.3 area 0\nnetwork 192.168.3.0 0.0.0.255 area 0\narea 0 authentication message-digest',
+        step: 'На R3: Настройте f0/0 (10.0.23.2), Loopback0 (192.168.30.1), ключ MD5 и OSPF Area 0.',
+        cmd: 'enable\nconf t\nint f0/0\nip address 10.0.23.2 255.255.255.252\nip ospf message-digest-key 1 md5 LabOspfKey7\nno shut\nint lo0\nip address 192.168.30.1 255.255.255.0\nexit\nrouter ospf 1\nnetwork 10.0.23.0 0.0.0.3 area 0\nnetwork 192.168.30.0 0.0.0.255 area 0\narea 0 authentication message-digest',
       },
     ],
     devices: [
@@ -489,7 +489,7 @@ export const chapters: ChapterData[] = [
   },
   {
     id: 11,
-    ticket: 'INC-110: Бессмертный Шлюз (HSRP)',
+    ticket: 'INC-110: Отказоустойчивый шлюз (HSRP)',
     ticketGoal: 'Настроить отказоустойчивый шлюз 192.168.100.254 между R1 (Active, priority 110, preempt) и R2 (Standby).',
     startMessage: 'Обеспечьте бесперебойный доступ ПК к виртуальному шлюзу 192.168.100.254 с помощью протокола HSRP.',
     actionPlan: [
@@ -536,17 +536,17 @@ export const chapters: ChapterData[] = [
       { id: 'c3', source: 'sw1', target: 'pc1', sourcePort: 'f0/3', targetPort: 'eth0', state: 'up' },
     ],
   },
-  // === CbS2: ПРИКЛАДНЫЕ ПОДАРКИ (Главы 12, 13, 14) ===
+  // === NET-2: СТАТИКА И ПРИКЛАДНЫЕ СЕРВИСЫ (Главы 12, 13, 14) ===
   {
     id: 12,
-    ticket: 'CbS2-01: Цепочка статических маршрутов (R1–R2–R3)',
-    ticketGoal: 'Поднять линки 10.10.10.0/24 и 10.10.20.0/24 и прописать встречные ip route на R1 и R3.',
+    ticket: 'NET2-01: Цепочка статических маршрутов (R1–R2–R3)',
+    ticketGoal: 'Поднять линки 172.16.10.0/24 и 172.16.20.0/24 и прописать встречные ip route на R1 и R3.',
     startMessage:
-      'ТЗ CbS2 Задание 1: Соберите сквозную связь между цепочкой R1—R2—R3. R1 не знает про сеть 10.10.20.0/24, а R3 не знает про 10.10.10.0/24. Настройте статику и проверьте ping R1 -> R3!',
+      'Соберите сквозную связь между цепочкой R1—R2—R3. R1 не знает про сеть 172.16.20.0/24, а R3 не знает про 172.16.10.0/24. Настройте статику и проверьте ping R1 -> R3!',
     actionPlan: [
-      { step: 'На R1: Поднимите f0/0 и пропишите маршрут до 10.10.20.0/24 через R2 (10.10.10.2).', cmd: 'enable\nconf t\nint f0/0\nno shut\nexit\nip route 10.10.20.0 255.255.255.0 10.10.10.2' },
+      { step: 'На R1: Поднимите f0/0 и пропишите маршрут до 172.16.20.0/24 через R2 (172.16.10.2).', cmd: 'enable\nconf t\nint f0/0\nno shut\nexit\nip route 172.16.20.0 255.255.255.0 172.16.10.2' },
       { step: 'На R2: Поднимите оба транзитных порта f0/0 и f0/1.', cmd: 'enable\nconf t\nint f0/0\nno shut\nint f0/1\nno shut' },
-      { step: 'На R3: Поднимите f0/0 и пропишите обратный маршрут до 10.10.10.0/24 через R2 (10.10.20.1).', cmd: 'enable\nconf t\nint f0/0\nno shut\nexit\nip route 10.10.10.0 255.255.255.0 10.10.20.1' },
+      { step: 'На R3: Поднимите f0/0 и пропишите обратный маршрут до 172.16.10.0/24 через R2 (172.16.20.1).', cmd: 'enable\nconf t\nint f0/0\nno shut\nexit\nip route 172.16.10.0 255.255.255.0 172.16.20.1' },
     ],
     devices: [
       {
@@ -554,7 +554,7 @@ export const chapters: ChapterData[] = [
         type: 'router',
         name: 'R1',
         position: { x: 120, y: 160 },
-        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'down', ip: '10.10.10.1', mask: '255.255.255.0' } },
+        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'down', ip: '172.16.10.1', mask: '255.255.255.0' } },
       },
       {
         id: 'r2',
@@ -562,8 +562,8 @@ export const chapters: ChapterData[] = [
         name: 'R2',
         position: { x: 350, y: 160 },
         ports: {
-          'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'down', ip: '10.10.10.2', mask: '255.255.255.0' },
-          'f0/1': { id: 'f0/1', name: 'FastEthernet0/1', state: 'down', ip: '10.10.20.1', mask: '255.255.255.0' },
+          'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'down', ip: '172.16.10.2', mask: '255.255.255.0' },
+          'f0/1': { id: 'f0/1', name: 'FastEthernet0/1', state: 'down', ip: '172.16.20.1', mask: '255.255.255.0' },
         },
       },
       {
@@ -571,7 +571,7 @@ export const chapters: ChapterData[] = [
         type: 'router',
         name: 'R3',
         position: { x: 580, y: 160 },
-        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'down', ip: '10.10.20.2', mask: '255.255.255.0' } },
+        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'down', ip: '172.16.20.2', mask: '255.255.255.0' } },
       },
     ],
     cables: [
@@ -581,14 +581,14 @@ export const chapters: ChapterData[] = [
   },
   {
     id: 13,
-    ticket: 'CbS2-02: Сетевые службы — NTP, DNS (Loopback) и DHCP',
-    ticketGoal: 'На R1 поднять NTP master, DNS (my.site на Loopback0) и DHCP-пул (с excluded-address ДО pool); на R2 указать NTP и DNS.',
+    ticket: 'NET2-02: Сетевые службы — NTP, DNS (Loopback) и DHCP',
+    ticketGoal: 'На R1 поднять NTP master, DNS (corp.lab на Loopback0) и DHCP-пул (с excluded-address ДО pool); на R2 указать NTP и DNS.',
     startMessage:
-      'ТЗ CbS2 Задания 2–4: Настройте на R1 три ключевых прикладных сервиса: NTP (UDP 123), DNS (UDP 53 на неубиваемом Loopback0) и DHCP (UDP 67/68, DORA). На R2 укажите R1 как NTP-сервер и DNS-сервер.',
+      'Настройте на R1 три ключевых прикладных сервиса: NTP (UDP 123), DNS (UDP 53 на неубиваемом Loopback0) и DHCP (UDP 67/68, DORA). На R2 укажите R1 как NTP-сервер и DNS-сервер.',
     actionPlan: [
-      { step: 'На R1 (NTP + Loopback + DNS): включите ntp master, создайте lo0 и запись my.site.', cmd: 'enable\nconf t\nntp master 1\nint lo0\nip address 1.1.1.1 255.255.255.0\nexit\nip dns server\nip host my.site 1.1.1.1' },
-      { step: 'На R1 (DHCP DORA): сначала исключите шлюз (excluded-address), затем создайте пул 10.10.30.0/24.', cmd: 'ip dhcp excluded-address 10.10.30.1\nip dhcp pool VPC_POOL\nnetwork 10.10.30.0 255.255.255.0\ndefault-router 10.10.30.1\nexit' },
-      { step: 'На R2 (Клиент): укажите R1 как NTP-сервер и DNS-сервер.', cmd: 'enable\nconf t\nntp server 10.10.10.1\nip name-server 10.10.10.1' },
+      { step: 'На R1 (NTP + Loopback + DNS): включите ntp master, создайте lo0 и запись corp.lab.', cmd: 'enable\nconf t\nntp master 1\nint lo0\nip address 10.255.0.1 255.255.255.0\nexit\nip dns server\nip host corp.lab 10.255.0.1' },
+      { step: 'На R1 (DHCP DORA): сначала исключите шлюз (excluded-address), затем создайте пул 172.16.30.0/24.', cmd: 'ip dhcp excluded-address 172.16.30.1\nip dhcp pool OFFICE_POOL\nnetwork 172.16.30.0 255.255.255.0\ndefault-router 172.16.30.1\nexit' },
+      { step: 'На R2 (Клиент): укажите R1 как NTP-сервер и DNS-сервер.', cmd: 'enable\nconf t\nntp server 172.16.10.1\nip name-server 172.16.10.1' },
     ],
     devices: [
       {
@@ -597,8 +597,8 @@ export const chapters: ChapterData[] = [
         name: 'R1-SRV',
         position: { x: 240, y: 120 },
         ports: {
-          'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '10.10.10.1', mask: '255.255.255.0' },
-          'f0/1': { id: 'f0/1', name: 'FastEthernet0/1', state: 'up', ip: '10.10.30.1', mask: '255.255.255.0' },
+          'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '172.16.10.1', mask: '255.255.255.0' },
+          'f0/1': { id: 'f0/1', name: 'FastEthernet0/1', state: 'up', ip: '172.16.30.1', mask: '255.255.255.0' },
           lo0: { id: 'lo0', name: 'Loopback0', state: 'up' },
         },
       },
@@ -607,12 +607,12 @@ export const chapters: ChapterData[] = [
         type: 'router',
         name: 'R2-CLIENT',
         position: { x: 520, y: 120 },
-        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '10.10.10.2', mask: '255.255.255.0' } },
+        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '172.16.10.2', mask: '255.255.255.0' } },
       },
       {
         id: 'pc1',
         type: 'pc',
-        name: 'VPC-DHCP',
+        name: 'PC-DHCP',
         ip: 'DHCP (ожидание DORA)',
         position: { x: 240, y: 310 },
         ports: { eth0: { id: 'eth0', name: 'eth0', state: 'up' } },
@@ -625,12 +625,12 @@ export const chapters: ChapterData[] = [
   },
   {
     id: 14,
-    ticket: 'CbS2-03: Безопасный доступ — SSH, RSA и VTY',
-    ticketGoal: 'Настроить на R1-SSH: hostname, ip domain-name, пользователя admin, RSA-ключи и line vty 0 4 (transport input ssh).',
+    ticket: 'NET2-03: Безопасный доступ — SSH, RSA и VTY',
+    ticketGoal: 'Настроить на GW-SSH: hostname, ip domain-name, пользователя netops, RSA-ключи и line vty 0 4 (transport input ssh).',
     startMessage:
-      'ТЗ CbS2 Задание 5: Telnet передает пароли в открытом виде. Настройте на R1-SSH защищенный доступ по SSH (TCP 22). Помните подводный камень Cisco: без hostname и ip domain-name генерация RSA-ключей не сработает!',
+      'Telnet передает пароли в открытом виде. Настройте на маршрутизаторе защищенный доступ по SSH (TCP 22). Помните нюанс Cisco IOS: без hostname и ip domain-name генерация RSA-ключей не сработает!',
     actionPlan: [
-      { step: 'Задайте имя, домен и локального пользователя admin.', cmd: 'enable\nconf t\nhostname R1-SSH\nip domain-name school21.local\nusername admin privilege 15 secret s21pass' },
+      { step: 'Задайте имя, домен и локального пользователя netops.', cmd: 'enable\nconf t\nhostname GW-SSH\nip domain-name netlab.internal\nusername netops privilege 15 secret LabPass99' },
       { step: 'Сгенерируйте RSA-ключи (1024 бит).', cmd: 'crypto key generate rsa 1024' },
       { step: 'Настройте VTY линии только на SSH (без Telnet).', cmd: 'line vty 0 4\nlogin local\ntransport input ssh\nexit' },
     ],
@@ -640,14 +640,14 @@ export const chapters: ChapterData[] = [
         type: 'router',
         name: 'Router',
         position: { x: 220, y: 160 },
-        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '10.10.10.1', mask: '255.255.255.0' } },
+        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '172.16.10.1', mask: '255.255.255.0' } },
       },
       {
         id: 'r2',
         type: 'router',
         name: 'R2-ADMIN',
         position: { x: 500, y: 160 },
-        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '10.10.10.2', mask: '255.255.255.0' } },
+        ports: { 'f0/0': { id: 'f0/0', name: 'FastEthernet0/0', state: 'up', ip: '172.16.10.2', mask: '255.255.255.0' } },
       },
     ],
     cables: [{ id: 'c1', source: 'r1', target: 'r2', sourcePort: 'f0/0', targetPort: 'f0/0', state: 'up' }],

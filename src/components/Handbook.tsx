@@ -62,7 +62,7 @@ export default function Handbook({ initialTopicId }: HandbookProps) {
             <Book className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             База знаний
           </h3>
-          <p className="text-xs text-slate-500 mt-2 font-mono">CbS1–CbS8 Reference Guide</p>
+          <p className="text-xs text-slate-500 mt-2 font-mono">Net, Linux &amp; Crypto Reference</p>
         </div>
 
         <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-2 custom-scrollbar">

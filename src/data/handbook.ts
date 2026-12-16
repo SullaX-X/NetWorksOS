@@ -18,8 +18,8 @@ export const handbookCategories: HandbookCategory[] = [
   { id: 'services', title: 'Сетевые сервисы', icon: 'Server' },
   { id: 'security', title: 'Безопасность', icon: 'Shield' },
   { id: 'troubleshooting', title: 'Диагностика', icon: 'Stethoscope' },
-  { id: 'advanced', title: 'Практикум CbS3', icon: 'TerminalSquare' },
-  { id: 'cbs-track', title: 'Конспекты CbS1–CbS8', icon: 'Lock' }
+  { id: 'advanced', title: 'Практикум сетей', icon: 'TerminalSquare' },
+  { id: 'cyber-track', title: 'База знаний (Сети, Linux, Крипто)', icon: 'Lock' }
 ];
 
 export const handbookData: HandbookTopic[] = [
@@ -542,8 +542,8 @@ Tracing the route to 8.8.8.8
   {
     id: 'advanced-vlan',
     categoryId: 'advanced',
-    title: 'Мини-проект 1: Иллюзия пространства',
-    content: `# Мини-проект 1: Иллюзия пространства (VLAN и Магистрали)
+    title: 'Лаба 1: Сегментация VLAN и Trunk',
+    content: `# Лаба 1: Сегментация VLAN и защищенный Trunk
 
 🎯 **Миссия (Зачем мы это делаем?)**
 В реальном офисе бухгалтеры, программисты и гости сидят на одном этаже и подключены к одним и тем же коммутаторам. Но ради безопасности их трафик не должен пересекаться. Покупать каждому отделу отдельный свитч — дорого. Мы используем технологию VLAN (Virtual LAN), чтобы программно "распилить" один физический свитч на несколько независимых виртуальных.
@@ -611,8 +611,8 @@ Switch(config-if)# switchport trunk native vlan 999
   {
     id: 'advanced-etherchannel',
     categoryId: 'advanced',
-    title: 'Мини-проект 2: Толстая труба',
-    content: `# Мини-проект 2: Толстая труба (EtherChannel)
+    title: 'Лаба 2: Агрегирование каналов (EtherChannel)',
+    content: `# Лаба 2: Агрегирование каналов (EtherChannel)
 
 🎯 **Миссия (Зачем мы это делаем?)**
 Один кабель между свитчами — это "Единая точка отказа" (SPOF) и ограничение по скорости (например, 100 Мбит/с). Если мы просто воткнем второй кабель, сработает защитный протокол STP (Spanning Tree) и заблокирует его, чтобы не было петли. Решение: EtherChannel (Агрегирование каналов). Мы программно "склеим" два провода в один. Скорость станет 200 Мбит/с, а если один провод порвется, сеть продолжит работать без перерыва.
@@ -646,8 +646,8 @@ Switch(config-if)# switchport mode trunk
   {
     id: 'advanced-ospf',
     categoryId: 'advanced',
-    title: 'Мини-проект 3: Живая карта сети',
-    content: `# Мини-проект 3: Живая карта сети (OSPF)
+    title: 'Лаба 3: OSPF и MD5-аутентификация',
+    content: `# Лаба 3: Динамическая маршрутизация (OSPF & MD5)
 
 🎯 **Миссия (Зачем мы это делаем?)**
 Статическая маршрутизация (когда мы прописываем каждый маршрут руками) отлично работает для 3-5 роутеров. А если их 500? Если где-то трактор порвал кабель, админ должен вручную переписывать таблицы. OSPF (Open Shortest Path First) — это искусственный интеллект сети. Роутеры общаются друг с другом, рисуют в уме карту всех проводов и с помощью алгоритма Дейкстры за доли секунды находят кратчайший путь. Порвался кабель? OSPF сам найдет обходной маршрут.
@@ -657,7 +657,7 @@ Switch(config-if)# switchport mode trunk
 Также мы внедрим защиту: роутеры будут общаться только при совпадении секретного ключа MD5, чтобы хакер не мог подключить свой роутер и внедрить ложные маршруты.
 
 🛠 **Топология**
-Цепочка из 3 маршрутизаторов (R1-R2-R3). На R1 и R3 создаем виртуальные интерфейсы Loopback0 (свободные сети из ТЗ).
+Цепочка из 3 маршрутизаторов (R1-R2-R3). На R1 и R3 создаем виртуальные интерфейсы Loopback0 для независимых подсетей.
 
 💻 **Практика и Разбор команд**
 
@@ -667,12 +667,12 @@ Switch(config-if)# switchport mode trunk
 Router(config)# interface FastEthernet0/0
 Router(config-if)# ip address 10.0.12.1 255.255.255.252
 # Что это: Маска /30 (.252 на конце). Идеальна для линка между двумя роутерами, так как содержит ровно 2 свободных адреса. Защищает от пустой траты IP-адресов.
-Router(config-if)# ip ospf message-digest-key 1 md5 cisco123
-# Что это (Кибербезопасность): Привязываем к порту криптографический ключ (ID=1) на алгоритме MD5 с паролем "cisco123".
+Router(config-if)# ip ospf message-digest-key 1 md5 LabOspfKey7
+# Что это (Кибербезопасность): Привязываем к порту криптографический ключ (ID=1) на алгоритме MD5 с паролем "LabOspfKey7".
 Router(config-if)# no shutdown
 
 Router(config)# interface Loopback0
-Router(config-if)# ip address 192.168.1.1 255.255.255.0
+Router(config-if)# ip address 192.168.10.1 255.255.255.0
 # Что это: Виртуальный интерфейс (Петля). Он никогда не падает физически, поэтому используется как самый стабильный адрес для маршрутизации.
 \`\`\`
 
@@ -682,7 +682,7 @@ Router(config-if)# ip address 192.168.1.1 255.255.255.0
 Router(config)# router ospf 1
 # Что это: Запускаем движок динамической маршрутизации. "1" - это Process ID (идентификатор процесса на самом роутере).
 Router(config-router)# network 10.0.12.0 0.0.0.3 area 0
-Router(config-router)# network 192.168.1.0 0.0.0.255 area 0
+Router(config-router)# network 192.168.10.0 0.0.0.255 area 0
 # Что это: Команда network НЕ передает этот адрес соседям. Она говорит роутеру: "Найди у себя интерфейсы, чьи IP подпадают под эти сети, и включи на них OSPF". 
 # "Area 0" - Магистральная зона (Backbone). Сердцевина OSPF, куда стекаются все маршруты.
 Router(config-router)# area 0 authentication message-digest
@@ -695,8 +695,8 @@ Router(config-router)# area 0 authentication message-digest
   {
     id: 'advanced-hsrp',
     categoryId: 'advanced',
-    title: 'Мини-проект 4: Бессмертный Шлюз',
-    content: `# Мини-проект 4: Бессмертный Шлюз (HSRP)
+    title: 'Лаба 4: Отказоустойчивый шлюз (HSRP)',
+    content: `# Лаба 4: Отказоустойчивый шлюз (HSRP)
 
 🎯 **Миссия (Зачем мы это делаем?)**
 Представь сервер банка. У него прописан шлюз (Default Gateway) — IP-адрес роутера, через который сервер ходит в Интернет. Если этот роутер сгорит, сервер "ослепнет". Технология HSRP (Hot Standby Router Protocol) позволяет поставить ДВА роутера. Мы даем им один ОБЩИЙ виртуальный IP-адрес (VIP). Сервер банка обращается к виртуальному IP. Один роутер работает (Active), второй спит и наблюдает (Standby). Если первый сгорает, второй за секунду забирает виртуальный IP себе. Сервер даже не замечает поломки!
@@ -741,24 +741,24 @@ R2(config-if)# standby 1 ip 192.168.100.254
 3. Пинг на ПК "заикнется" на 1-2 секунды, а затем пойдет дальше. Зайди на R2, введи \`show standby\` и увидишь, что он забрал статус Active! Отказоустойчивость доказана.`
   },
   {
-    id: 'cbs1-ip-vlsm',
-    categoryId: 'cbs-track',
-    title: 'CbS1: IPv4, VLSM, Multicast и ARP',
-    content: `# Основы сетей (CbS1): Адресация и L2/L3
+    id: 'net1-ip-vlsm',
+    categoryId: 'cyber-track',
+    title: 'NET-1: IPv4, VLSM, Multicast и ARP',
+    content: `# Основы сетей (NET-1): Адресация и L2/L3
 
 ## 1. Бинарный IPv4 (4 октета по 8 бит)
 Каждый октет представляет число от \`0\` до \`255\`. Веса бит: \`128, 64, 32, 16, 8, 4, 2, 1\`.
-Пример: \`178.101.89.7\` = \`10110010.01100101.01011001.00000111\` (важно дополнять ведущие нули до 8 бит!).
+Пример: \`192.168.42.19\` = \`11000000.10101000.00101010.00010011\` (важно дополнять ведущие нули до 8 бит!).
 
 ## 2. Расчет подсетей VLSM
 Формула полезных хостов: \`2^n - 2\`, где \`n\` — биты под хосты (минус 2 уходит на Network ID и Broadcast).
-- 3 машины -> \`2^3 - 2 = 6\` -> \`n = 3\` -> маска \`/29\` (\`255.255.255.248\`).
-- 16 машин -> \`2^4 - 2 = 14\` (мало!), берем \`2^5 - 2 = 30\` -> \`/27\` (\`255.255.255.224\`).
-- 32 машины -> \`2^5 - 2 = 30\` (мало!), берем \`2^6 - 2 = 62\` -> \`/26\` (\`255.255.255.192\`).
+- 5 машин -> \`2^3 - 2 = 6\` -> \`n = 3\` -> маска \`/29\` (\`255.255.255.248\`).
+- 24 машины -> \`2^4 - 2 = 14\` (мало!), берем \`2^5 - 2 = 30\` -> \`/27\` (\`255.255.255.224\`).
+- 50 машин -> \`2^5 - 2 = 30\` (мало!), берем \`2^6 - 2 = 62\` -> \`/26\` (\`255.255.255.192\`).
 
 ## 3. Multicast IPv4 -> MAC
 Диапазон Multicast IPv4: \`224.0.0.0/4\`. При отображении на Ethernet MAC берется префикс \`01:00:5e\`, 25-й бит всегда \`0\`, а младшие **23 бита** IP копируются в MAC:
-\`224.1.1.1\` -> \`01:00:5e:01:01:01\`.
+\`239.10.20.30\` -> \`01:00:5e:0a:14:1e\`.
 
 ## 4. ARP и Gratuitous ARP
 - **ARP Request** уходит на широковещательный MAC \`FF:FF:FF:FF:FF:FF\`.
@@ -766,17 +766,17 @@ R2(config-if)# standby 1 ip 192.168.100.254
 - **Gratuitous ARP** — бесплатное объявление «мой IP соответствует моему MAC» (полезно для проверки дублей IP и HSRP failover, но используется атакующими в **ARP Spoofing / MITM**).`
   },
   {
-    id: 'cbs2-services',
-    categoryId: 'cbs-track',
-    title: 'CbS2: NTP, DNS (Loopback), DHCP и SSH',
-    content: `# Прикладные протоколы (CbS2)
+    id: 'net2-services',
+    categoryId: 'cyber-track',
+    title: 'NET-2: NTP, DNS (Loopback), DHCP и SSH',
+    content: `# Прикладные протоколы (NET-2)
 
 ## 1. NTP (UDP порт 123)
 Синхронизация часов критична для логов SOC, TLS-сертификатов и Kerberos. В пакете передается 64-битный **Transmit Timestamp**.
 
 ## 2. DNS (UDP/TCP порт 53) и Loopback
 DNS вешают на логический интерфейс \`Loopback0\`, потому что физические порты могут упасть, а Loopback всегда \`UP\`.
-Имя \`my.site\` в DNS-пакете кодируется в формате меток (length-prefixed labels): \`[2]my[4]site[0]\`, тип \`A\`, класс \`IN (0x0001)\`.
+Имя \`corp.lab\` в DNS-пакете кодируется в формате меток (length-prefixed labels): \`[4]corp[3]lab[0]\`, тип \`A\`, класс \`IN (0x0001)\`.
 
 ## 3. DHCP (UDP порты 67/68) — DORA
 1. **D**iscover (клиент шлет Broadcast на \`255.255.255.255\`)
@@ -788,9 +788,9 @@ DNS вешают на логический интерфейс \`Loopback0\`, п�
 ## 4. SSH (TCP 22) против Telnet (TCP 23)
 Telnet передает логин и пароль открытым текстом. Для SSH на Cisco:
 \`\`\`bash
-hostname R1-SSH
-ip domain-name school21.local
-username admin privilege 15 secret pass
+hostname GW-SSH
+ip domain-name netlab.internal
+username netops privilege 15 secret LabPass99
 crypto key generate rsa 1024
 line vty 0 4
  login local
@@ -799,14 +799,14 @@ line vty 0 4
 *(Без \`hostname\` и \`ip domain-name\` RSA-ключ не сгенерируется!)*`
   },
   {
-    id: 'cbs4-forensics',
-    categoryId: 'cbs-track',
-    title: 'CbS4: Анализ трафика, Endianness и Scapy',
-    content: `# Анализ трафика и Scapy (CbS4)
+    id: 'net4-forensics',
+    categoryId: 'cyber-track',
+    title: 'NET-4: Анализ трафика, Endianness и Scapy',
+    content: `# Анализ трафика и Scapy (NET-4)
 
 ## 1. Big-Endian vs Little-Endian
 - **Big-Endian (Network Byte Order):** старший байт идет первым (IPv4, TCP, EtherType). \`0x0311\` выглядит в дампе как \`03 11\`.
-- **Little-Endian (Intel / SMB / NTLMSSP):** младший байт идет первым! Диалект SMB \`0x0311\` в hex-дампе записан как \`11 03\`, а Session ID \`0x0000281CAC000069\` как \`69 00 00 ac 1c 28 00 00\`.
+- **Little-Endian (Intel / SMB / NTLMSSP):** младший байт идет первым! Диалект SMB \`0x0311\` в hex-дампе записан как \`11 03\`, а Session ID \`0x0000419F2C0000A4\` как \`a4 00 00 2c 9f 41 00 00\`.
 
 ## 2. Reverse Shell в дампе
 В отличие от Bind Shell (когда атакующий коннектится к жертве), при **Reverse Shell** жертва сама открывает исходящий TCP-сеанс на IP атакующего. В фильтрах SOC это выглядит как аномальное исходящее соединение, внутри которого видны команды (\`id\`, \`uname -a\`, \`whoami\`, \`cat /etc/passwd\`).
@@ -814,15 +814,15 @@ line vty 0 4
 ## 3. Генерация пакетов в Scapy
 \`\`\`python
 from scapy.all import IP, TCP, Raw, send
-pkt = IP(dst="127.0.0.1") / TCP(dport=12345) / Raw(load="...")
+pkt = IP(dst="127.0.0.1") / TCP(dport=9999) / Raw(load="...")
 send(pkt) # L3 отправка (sendp() работает на L2)
 \`\`\``
   },
   {
-    id: 'cbs5-linux',
-    categoryId: 'cbs-track',
-    title: 'CbS5: Linux Hardening, DAC, Postfix и iptables',
-    content: `# Защита сервера Linux (CbS5)
+    id: 'sys1-linux',
+    categoryId: 'cyber-track',
+    title: 'SYS-1: Linux Hardening, DAC, Postfix и iptables',
+    content: `# Защита сервера Linux (SYS-1)
 
 ## 1. Права DAC: ловушка 770 vs 750 и /var
 - \`chmod 770\` дает группе \`rwx\` — участники группы могут **удалять** чужие файлы в директории! Для чтения без удаления нужно \`750\` (+ \`setgid\` \`2750\` для наследования группы).
@@ -834,20 +834,20 @@ send(pkt) # L3 отправка (sendp() работает на L2)
 
 ## 3. Postfix + Cron + Logwatch
 - Без \`relayhost\`, \`smtp_sasl_auth_enable = yes\` и \`smtp_tls_security_level = encrypt\` при \`inet_interfaces = loopback-only\` почта наружу не уйдет.
-- В \`cron.txt\` нужен \`--output mail\` и обязательный перенос строки \`\\n\` в конце файла.
+- В \`crontab\` нужен \`--output mail\` и обязательный перенос строки \`\\n\` в конце файла.
 
 ## 4. Firewall (\`iptables\` и \`ip6tables\`)
 Нельзя просто блокировать \`-p tcp --dport 80 -j DROP\` на \`*\`: это отрежет локальный \`127.0.0.1\` (\`-i lo -j ACCEPT\`) и оставит открытым IPv6 (\`ip6tables\`).`
   },
   {
-    id: 'cbs7-crypto-intro',
-    categoryId: 'cbs-track',
-    title: 'CbS7: Кодировки, XOR, Хеши и Инволюции',
-    content: `# Введение в криптографию (CbS7)
+    id: 'cry1-crypto-intro',
+    categoryId: 'cyber-track',
+    title: 'CRY-1: Кодировки, XOR, Хеши и Инволюции',
+    content: `# Введение в криптографию (CRY-1)
 
 ## 1. Кодировки (не шифрование!)
 - **ASCII** — 7-битная таблица (латиница, цифры).
-- **UTF-8** — переменная длина (1–4 байта; кириллица занимает по 2 байта, например \`0xd1 0x81\` = \`с\`).
+- **UTF-8** — переменная длина (1–4 байта; кириллица занимает по 2 байта, например \`0xd0 0x9a\` = \`К\`).
 - **Base64** — бинарно-текстовое представление по 6 бит на символ (\`=\` — padding).
 
 ## 2. Алгебра XOR и инволюции
@@ -860,10 +860,10 @@ send(pkt) # L3 отправка (sendp() работает на L2)
 - **Радужные таблицы** ломаются случайной **солью** (уникальной на каждого пользователя); в продакшене для паролей используют медленные KDF (Argon2id, bcrypt, PBKDF2).`
   },
   {
-    id: 'cbs8-symmetric',
-    categoryId: 'cbs-track',
-    title: 'CbS8: Блочные режимы, RC4, AES и ChaCha20',
-    content: `# Симметричная криптография (CbS8)
+    id: 'cry2-symmetric',
+    categoryId: 'cyber-track',
+    title: 'CRY-2: Блочные режимы, RC4, AES и ChaCha20',
+    content: `# Симметричная криптография (CRY-2)
 
 ## 1. DES-ECB и утечка паттернов
 В режиме **ECB** одинаковые блоки (8 байт для DES, 16 байт для AES) всегда дают одинаковый шифртекст. Это позволяет проводить **атаку словарем блоков (Codebook)**.
